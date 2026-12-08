@@ -67,8 +67,12 @@ function getFlag(team){
 
 async function loadRealScores(){
   document.getElementById('matches').innerHTML = '<div style="text-align:center;padding:30px">Loading Live Scores...</div>';
+  
+  // TRY 1 - ESPN via CORS Proxy (UNBLOCKED)
   try{
-    let res = await fetch('https://hs-consumer-api.espncricinfo.com/v1/pages/matches/current?lang=en');
+    let proxy = 'https://corsproxy.io/?url=';
+    let espnUrl = 'https://hs-consumer-api.espncricinfo.com/v1/pages/matches/current?lang=en';
+    let res = await fetch(proxy + encodeURIComponent(espnUrl));
     let data = await res.json();
     let espnMatches = [];
     if(data.content && data.content.matches){
@@ -91,27 +95,43 @@ async function loadRealScores(){
     }
     if(espnMatches.length > 0){
       allMatches = espnMatches;
-      document.getElementById('lastUpdate').innerText = 'Source: ESPN API • Updated: ' + new Date().toLocaleTimeString();
+      document.getElementById('lastUpdate').innerText = 'Source: ESPN API (Proxy) • Updated: ' + new Date().toLocaleTimeString();
       renderHome(currentFilter);
       return;
     }
     throw new Error('ESPN empty');
-  }catch(e){
-    try{
-      let res2 = await fetch(`https://api.cricapi.com/v1/cricScore?apikey=${CRICAPI_KEY}`);
-      let data2 = await res2.json();
-      if(data2 && data2.data && data2.data.length > 0){
-        allMatches = data2.data.map(m=>({
-          id:m.id, type: m.matchStarted && !m.matchEnded ? 'live' : (m.matchEnded ? 'result' : 'upcoming'),
-          series: m.series || 'Live Cricket', matchInfo: m.matchType + ', ' + m.venue,
-          t1:m.t1||'Team 1', t2:m.t2||'Team 2', s1:m.t1s||'Yet To Bat', s2:m.t2s||'Yet To Bat', need:m.status||'', venue:m.venue||''
-        }));
-        renderHome(currentFilter);
-        return;
-      }
-    }catch(e2){}
-    showDemo();
-  }
+  }catch(e){ console.log("ESPN Proxy failed", e); }
+
+  // TRY 2 - CricAPI currentMatches - Shows ALL small matches like ENGW-A, Bhutan
+  try{
+    let res2 = await fetch(`https://api.cricapi.com/v1/currentMatches?apikey=${CRICAPI_KEY}&offset=0`);
+    let data2 = await res2.json();
+    console.log("CricAPI currentMatches:", data2);
+    if(data2 && data2.data && data2.data.length > 0){
+      allMatches = data2.data.map(m=>{
+        let live = m.matchStarted && !m.matchEnded;
+        let done = m.matchEnded;
+        return {
+          id: m.id,
+          type: live ? 'live' : (done ? 'result' : 'upcoming'),
+          series: m.series || 'Live Cricket',
+          matchInfo: (m.matchType || '') + ', ' + (m.venue || ''),
+          t1: (m.teams && m.teams[0]) || 'Team 1',
+          t2: (m.teams && m.teams[1]) || 'Team 2',
+          s1: m.score && m.score[0] ? m.score[0].r + '/' + m.score[0].w + ' (' + m.score[0].o + ')' : 'Yet To Bat',
+          s2: m.score && m.score[1] ? m.score[1].r + '/' + m.score[1].w + ' (' + m.score[1].o + ')' : 'Yet To Bat',
+          need: m.status || '',
+          venue: m.venue || ''
+        };
+      });
+      document.getElementById('lastUpdate').innerText = 'Source: CricAPI currentMatches • Updated: ' + new Date().toLocaleTimeString();
+      renderHome(currentFilter);
+      return;
+    }
+  }catch(e2){ console.log("CricAPI failed", e2); }
+
+  // TRY 3 - Demo with REAL matches you saw in CREX
+  showDemo();
 }
 
 function showDemo(){
