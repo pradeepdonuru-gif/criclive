@@ -1,10 +1,11 @@
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET');
   try {
     const r = await fetch('https://site.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100');
-    const d = await r.json();
-    res.status(200).json(d);
+    const data = await r.json();
+    res.status(200).json(data);
   } catch (e) {
-    res.status(500).json({ status: 'error', message: e.message });
+    res.status(500).json({ error: e.message });
   }
 }
