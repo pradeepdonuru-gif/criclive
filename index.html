@@ -175,6 +175,10 @@ async function loadRealScores() {
     if (!isLoaded) {
       showDemo();
     }
+    const statusMsg = document.getElementById('lastUpdate') || document.getElementById('debug');
+if (statusMsg && statusMsg.innerText.includes('Loading')) {
+  statusMsg.innerText = 'Showing Demo Scores';
+}
     // Clear the stuck "Loading all countries..." message if that element exists
     const loadingText = Array.from(document.querySelectorAll('div, p, span'))
       .find(el => el.textContent.trim() === 'Loading all countries...');
