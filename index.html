@@ -189,7 +189,33 @@ async function loadRealScores(){
       });
     }
   }catch(e2){ console.log("CricAPI failed", e2); }
-
+  // 3. UPCOMING - CricAPI matches endpoint nundi
+  try{
+    let res3 = await fetch(`https://api.cricapi.com/v1/matches?apikey=${CRICAPI_KEY}&offset=0`);
+    let data3 = await res3.json();
+    if(data3 && data3.data){
+      data3.data.forEach(m=>{
+        // Only upcoming - inka start avani
+        if(!m.matchStarted){
+          let t1 = m.teams && m.teams[0] || 'TBD';
+          let t2 = m.teams && m.teams[1] || 'TBD';
+          let already = merged.some(x => (x.t1.includes(t1) || t1.includes(x.t1)) && (x.t2.includes(t2) || t2.includes(x.t2)));
+          if(already) return;
+          merged.push({
+            id: m.id,
+            type: 'upcoming',
+            series: m.series || m.name || 'Upcoming Cricket',
+            matchInfo: (m.matchType ? m.matchType.toUpperCase() : '') + ', ' + (m.venue || ''),
+            t1, t2,
+            s1: 'Yet To Bat',
+            s2: 'Yet To Bat',
+            need: m.dateTimeGMT ? 'Starts: ' + new Date(m.dateTimeGMT).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : (m.status || 'Upcoming'),
+            venue: m.venue || ''
+          });
+        }
+      });
+    }
+  }catch(e3){ console.log("Upcoming failed", e3); }
   if(merged.length>0){
     allMatches = merged;
     document.getElementById('lastUpdate').innerText = 'Source: ESPN + CricAPI • Live ('+merged.filter(m=>m.type=='live').length+') • Updated: '+new Date().toLocaleTimeString();
