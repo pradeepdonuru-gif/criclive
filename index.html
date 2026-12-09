@@ -112,7 +112,7 @@ async function loadRealScores(){
   document.getElementById('debug').innerText='Trying ESPN Direct...';
   // TRY 1 - DIRECT ESPN - NO PROXY - CACHE BUSTER ADDED
   try{
-    let res = await fetch('https://site.web.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100&_=' + Date.now());
+    let res = await fetch('/api/scores?_=' + Date.now());
     document.getElementById('debug').innerText='ESPN Status: ' + res.status;
     let data = await res.json();
     document.getElementById('debug').innerText='ESPN Events: ' + (data.events ? data.events.length : 0);
