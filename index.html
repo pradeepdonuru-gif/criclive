@@ -105,30 +105,85 @@ function getFlag(t){
   for(let k in m){ if(t && t.includes(k)) return m[k]; }
   return '🏏';
 }
+// Example state for the active over (Over 20, 2 legal balls bowled so far)
+const currentOverBalls = ["1", "0"]; // 2 balls = .2 overs
+
+// Bowler figures derived from their total legal balls bowled (e.g., 2 balls = 0.2 overs)
+function formatBowlerStats(runsConceded, bowlerLegalBalls) {
+  const overs = `${Math.floor(bowlerLegalBalls / 6)}.${bowlerLegalBalls % 6}`;
+  const economy =
+    bowlerLegalBalls > 0
+      ? (runsConceded / (bowlerLegalBalls / 6)).toFixed(2)
+      : "0.00";
+
+  return { overs, economy };
+}
+// For 1 run in 2 balls: overs = "0.2", economy = "3.00"
 
 // ===== NEW ADDED - FAST DIRECT ESPN + BACKUP + DEBUG =====
-async function loadRealScores(){
-  document.getElementById('matches').innerHTML='<div style="text-align:center;padding:30px">Loading Live Scores...</div>';
-  document.getElementById('debug').innerText='Trying Live...';
-  let urls = [
-    '/api/scores?_=' + Date.now(),
-    'https://corsproxy.io/?url=' + encodeURIComponent('https://site.web.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100'),
-    'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent('https://site.web.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100')
-  ];
-  for(let i=0; i<urls.length; i++){
-    try{
-      document.getElementById('debug').innerText='Trying Source '+(i+1)+'...';
-      let res = await fetch(urls[i]);
-      let data = await res.json();
-      let list = parseESPN(data);
-      if(list.length>0){ successLoad(list,'Live Source '+(i+1)); return; }
-      else { document.getElementById('debug').innerText='Source '+(i+1)+' gave 0 events - Data: '+JSON.stringify(data).substring(0,100); }
-    }catch(e){ document.getElementById('debug').innerText='Source '+(i+1)+' Failed: '+e.message; }
+async function loadRealScores() {
+  const matchesEl = document.getElementById('matches');
+  const debugEl = document.getElementById('debug');
+  const lastUpdateEl = document.getElementById('lastUpdate');
+
+  if (matchesEl) {
+    matchesEl.innerHTML = '<div style="text-align:center;padding:30px">Loading Live Scores...</div>';
   }
-  document.getElementById('lastUpdate').innerText = 'Source: Demo (ESPN Busy) • Updated: '+new Date().toLocaleTimeString();
-  document.getElementById('debug').innerText = 'ALL FAILED - Showing DEMO';
-  showDemo();
+  if (debugEl) debugEl.innerText = 'Trying Live...';
+
+  let isLoaded = false;
+
+  try {
+    // TRY 1 - ESPN Direct
+    try {
+      const res = await fetch('https://site.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100&_=' + Date.now());
+      const data = await res.json();
+      const list = parseESPN(data);
+      if (list.length > 0) {
+        successLoad(list, 'ESPN Live');
+        isLoaded = true;
+        return;
+      }
+    } catch (err) {
+      if (debugEl) debugEl.innerText = 'Source 1 Failed: ' + err.message;
+    }
+
+    // TRY 2 - Vercel API
+    try {
+      const res2 = await fetch('/api/scores?_=' + Date.now());
+      const data2 = await res2.json();
+      const list2 = parseESPN(data2);
+      if (list2.length > 0) {
+        successLoad(list2, 'Vercel API');
+        isLoaded = true;
+        return;
+      }
+    } catch (err2) {
+      if (debugEl) debugEl.innerText = 'Source 2 Failed: ' + err2.message;
+    }
+
+    // TRY 3 - Fallback Demo (runs if both APIs fail or return 0 matches)
+    if (lastUpdateEl) {
+      lastUpdateEl.innerText = 'Source: Demo (ESPN Busy) • Updated: ' + new Date().toLocaleTimeString();
+    }
+    if (debugEl) debugEl.innerText = 'ALL FAILED - Showing DEMO';
+    showDemo();
+    isLoaded = true;
+
+  } finally {
+    // Runs every time (even after 'return' in TRY 1 or TRY 2)
+    if (!isLoaded) {
+      showDemo();
+    }
+    // Clear the stuck "Loading all countries..." message if that element exists
+    const loadingText = Array.from(document.querySelectorAll('div, p, span'))
+      .find(el => el.textContent.trim() === 'Loading all countries...');
+    if (loadingText) loadingText.remove();
+
+    console.log('loadRealScores finished - Loading cleared');
+  }
 }
+
 function parseESPN(data){
   let list=[];
   if(!data.events) return list;
@@ -200,16 +255,26 @@ function doSearch(q){
   renderHome(currentFilter);
   allMatches=old;
 }
-function renderHome(f='live'){
-  currentFilter=f;
-  let liveCount=allMatches.filter(m=>m.type=='live').length;
-  let upcomingCount=allMatches.filter(m=>m.type=='upcoming').length;
-  let resultCount=allMatches.filter(m=>m.type=='result').length;
-  let tabs=document.querySelectorAll('.tabs button');
-  if(tabs[0]) tabs[0].innerText='Live ('+liveCount+')';
-  if(tabs[2]) tabs[2].innerText='Upcoming ('+upcomingCount+')';
-  if(tabs[3]) tabs[3].innerText='Finished ('+resultCount+')';
-  let filtered=allMatches.filter(m=> f=='all' || m.type==f);
+function renderHome(f = 'live') {
+  currentFilter = f;
+
+  // Safely check both m.type and m.status (case-insensitive)
+  const getType = (m) => (m.type || m.status || '').toLowerCase();
+
+  const liveCount = allMatches.filter((m) => getType(m) === 'live').length;
+  const upcomingCount = allMatches.filter((m) => getType(m) === 'upcoming').length;
+  const resultCount = allMatches.filter(
+    (m) => getType(m) === 'result' || getType(m) === 'finished'
+  ).length;
+
+  const tabs = document.querySelectorAll('.tabs button');
+  if (tabs[0]) tabs[0].innerText = `Live (${liveCount})`;
+  if (tabs[2]) tabs[2].innerText = `Upcoming (${upcomingCount})`;
+  if (tabs[3]) tabs[3].innerText = `Finished (${resultCount})`;
+
+  // ... keep the rest of your renderHome code below
+}
+
   if(selectedSeries!=='All') filtered=filtered.filter(m=>m.series===selectedSeries);
   if(f=='live' && filtered.length==0){
     document.getElementById('matches').innerHTML='<div style="text-align:center;padding:30px"><h3>No Live Matches Right Now</h3><p style="color:#888;margin:8px">Check Upcoming / Finished</p></div>';
