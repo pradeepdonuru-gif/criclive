@@ -111,57 +111,91 @@ let allMatches = [];
 let currentFilter = 'live';
 function getFlag(t){let m={'IND':'🇮🇳','AUS':'🇦🇺','ENG':'🏴󐁧󐁢󐁥󐁮󐁧󐁿','PAK':'🇵🇰','NEP':'🇳🇵','BRN':'🇧🇭','MI':'💙','CSK':'💛','NEP-A':'🇳🇵','BRN':'🇧🇭'};return m[t]||'🏏';}
 async function loadRealScores(){
-  document.getElementById('matches').innerHTML='<div style="text-align:center;padding:30px">Loading...</div>';
+  document.getElementById('matches').innerHTML='<div style="text-align:center;padding:30px">Loading Live Scores...</div>';
+  let merged = [];
+  let seen = new Set();
+
+  // 1. ESPN API via Proxy - Test matches like AUS vs NZ ikkada vasthayi
   try{
-    let res = await fetch(`https://api.cricapi.com/v1/currentMatches?apikey=${CRICAPI_KEY}&offset=0`);
+    let proxy = 'https://corsproxy.io/?url=';
+    let espnUrl = 'https://hs-consumer-api.espncricinfo.com/v1/pages/matches/current?lang=en';
+    let res = await fetch(proxy + encodeURIComponent(espnUrl));
     let data = await res.json();
-    if(data && data.data && data.data.length>0){
-      allMatches = data.data.map(m=>{
+    if(data.content && data.content.matches){
+      data.content.matches.forEach(m=>{
+        let t1 = m.teams && m.teams[0] ? m.teams[0].team.shortName : 'Team 1';
+        let t2 = m.teams && m.teams[1] ? m.teams[1].team.shortName : 'Team 2';
+        let s1 = m.teams && m.teams[0] && m.teams[0].score ? m.teams[0].score : 'Yet To Bat';
+        let s2 = m.teams && m.teams[1] && m.teams[1].score ? m.teams[1].score : 'Yet To Bat';
+        // Test match lo overs format different - direct ga pettu
+        let key = t1+'-'+t2;
+        if(!seen.has(key)){
+          seen.add(key);
+          merged.push({
+            id: 'espn-'+(m.objectId||Math.random()),
+            type: m.state==='live'?'live':(m.state==='result'?'result':'upcoming'),
+            series: m.series ? m.series.longName : 'Live Cricket',
+            matchInfo: (m.format||'') + ', ' + (m.ground ? m.ground.longName : ''),
+            t1, t2, s1, s2,
+            need: m.statusText || m.status || '',
+            venue: m.ground ? m.ground.smallName : ''
+          });
+        }
+      });
+    }
+  }catch(e){ console.log("ESPN failed", e); }
+
+  // 2. CricAPI - T20 / ODI matches like UGN vs JSY, WIW vs PAKW
+  try{
+    let res2 = await fetch(`https://api.cricapi.com/v1/currentMatches?apikey=${CRICAPI_KEY}&offset=0`);
+    let data2 = await res2.json();
+    if(data2 && data2.data){
+      data2.data.forEach(m=>{
         let t1 = m.teams && m.teams[0] || 'Team 1';
         let t2 = m.teams && m.teams[1] || 'Team 2';
+        let key = t1+'-'+t2;
+        // Duplicate kakunda - ESPN lo already unte skip
+        // Short name vs Full name check - AUS vs Australia same
+        let already = merged.some(x => (x.t1.includes(t1) || t1.includes(x.t1)) && (x.t2.includes(t2) || t2.includes(x.t2)));
+        if(already) return;
+        if(seen.has(key)) return;
+        seen.add(key);
+
         let s1 = m.score && m.score[0] ? m.score[0].r+'/'+m.score[0].w+' ('+m.score[0].o+')' : 'Yet To Bat';
         let s2 = m.score && m.score[1] ? m.score[1].r+'/'+m.score[1].w+' ('+m.score[1].o+')' : 'Yet To Bat';
         
-        // FIX 1: Calculate NEED correctly ourselves, don't trust API status
+        // NEED calculation - Only for T20/ODI, Test ki kadu
         let need = m.status || '';
-        if(m.matchStarted && !m.matchEnded && m.score && m.score.length==2){
+        if(m.matchStarted && !m.matchEnded && m.score && m.score.length==2 && !m.matchType?.toLowerCase().includes('test')){
           let target = m.score[0].r + 1;
-          let current = m.score[1].r;
-          let runsNeed = target - current;
-          // Balls remaining - assume 20 overs for T20, 50 for ODI
-          let totalOvers = 20;
-          if(m.matchType && m.matchType.toLowerCase().includes('odi')) totalOvers = 50;
-          if(m.matchType && m.matchType.toLowerCase().includes('test')) totalOvers = 90;
+          let runsNeed = target - (m.score[1].r || 0);
+          let totalOvers = m.matchType?.toLowerCase().includes('odi') ? 50 : 20;
           let oversBowled = parseFloat(m.score[1].o || 0);
-          let ballsBowled = Math.floor(oversBowled)*6 + Math.round((oversBowled % 1)*10);
+          let ballsBowled = Math.floor(oversBowled)*6 + Math.round((oversBowled%1)*10);
           let ballsLeft = totalOvers*6 - ballsBowled;
-          if(runsNeed > 0){
-            need = `${t2} need ${runsNeed} runs in ${ballsLeft} balls`;
-          } else {
-            need = `${t2} won by ${10 - m.score[1].w} wickets`;
-          }
+          if(runsNeed>0) need = `${t2} need ${runsNeed} runs in ${ballsLeft} balls`;
+        }
+        // Test match ki - Day 1: S1 lantidi status ne pettu
+        if(m.matchType?.toLowerCase().includes('test')){
+          need = m.status || 'Day 1: S1';
         }
 
-        // FIX 2: Clean series name - only series, not full match name
-        let seriesName = m.series || 'Live Cricket';
-        // If series contains "vs", take only after comma part
-        if(m.name && m.name.includes(',')){
-          // Use series from API, clean it
-          seriesName = seriesName;
-        }
-
-        return {
-          id: m.id,
-          type: m.matchStarted && !m.matchEnded ? 'live' : (m.matchEnded ? 'result' : 'upcoming'),
-          series: seriesName,
-          matchInfo: (m.matchType ? m.matchType.toUpperCase() : 'T20') + ', ' + (m.venue || ''),
+        merged.push({
+          id: m.id, type: m.matchStarted && !m.matchEnded ? 'live' : (m.matchEnded ? 'result' : 'upcoming'),
+          series: m.series || m.name || 'Live Cricket',
+          matchInfo: (m.matchType ? m.matchType.toUpperCase() : '') + ', ' + (m.venue || ''),
           t1, t2, s1, s2, need, venue: m.venue || ''
-        };
+        });
       });
-      document.getElementById('lastUpdate').innerText='Source: CricAPI currentMatches • Updated: '+new Date().toLocaleTimeString();
-      renderHome(currentFilter); return;
     }
-  }catch(e){ console.log(e); }
+  }catch(e2){ console.log("CricAPI failed", e2); }
+
+  if(merged.length>0){
+    allMatches = merged;
+    document.getElementById('lastUpdate').innerText = 'Source: ESPN + CricAPI • Live ('+merged.filter(m=>m.type=='live').length+') • Updated: '+new Date().toLocaleTimeString();
+    renderHome(currentFilter);
+    return;
+  }
   showDemo();
 }
 function showDemo(){
