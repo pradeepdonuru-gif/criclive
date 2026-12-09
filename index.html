@@ -220,16 +220,38 @@ function successLoad(list, source){
 }
 // ===== END NEW ADDED =====
 
-function showDemo(){
-  allMatches=[
-    {id:'1',type:'live',series:'New Zealand tour of Australia 2026-27',matchInfo:'1st Test, Day 1, Optus Stadium, Perth, Australia',t1:'AUS',t2:'NZ',s1:'60-2 (19.2)',s2:'Yet To Bat',need:'Day 1: S1 - DEMO',venue:'Perth'},
-    {id:'2',type:'live',series:"Men's Cricket World Cup Qualifier Playoff",matchInfo:'9th ODI, Tribhuvan University Ground, Kirtipur',t1:'CAN',t2:'ITA',s1:'32-1 (7.1)',s2:'Yet To Bat',need:'ITA opt to bowl - DEMO',venue:'Kirtipur'},
-    {id:'3',type:'upcoming',series:'England U19 tour of Pakistan 2026',matchInfo:'3rd Youth ODI, Pakistan',t1:'Pakistan U19',t2:'England U19',s1:'Yet To Bat',s2:'Yet To Bat',need:'3rd Youth ODI',startTime:new Date(Date.now()+29*60000).toISOString(),venue:'Pakistan'},
-    {id:'4',type:'upcoming',series:'England tour of South Africa 2026-27',matchInfo:'4th Test, South Africa',t1:'South Africa XI',t2:'England',s1:'Yet To Bat',s2:'Yet To Bat',need:'4th Test',startTime:new Date(Date.now()+3*3600000+59*60000).toISOString(),venue:'South Africa'},
-    {id:'5',type:'upcoming',series:'International League T20 2026',matchInfo:'24th T20, Sharjah Cricket Stadium',t1:'Sharjah Warriorz',t2:'Abu Dhabi Knight Riders',s1:'Yet To Bat',s2:'Yet To Bat',need:'Today 08:00 PM',startTime:new Date(Date.now()+10*3600000).toISOString(),venue:'Sharjah'},
-    {id:'6',type:'result',series:'Pakistan Women tour of West Indies',matchInfo:'T20, West Indies',t1:'WIW',t2:'PAKW',s1:'135-7 (20)',s2:'136-4 (18)',need:'WIW Won by 6 wickets',venue:'West Indies'}
+function showDemo() {
+  allMatches = [
+    {
+      id: 'aus-nz-1',
+      type: 'live',
+      series: 'New Zealand tour of Australia 2026-27',
+      matchInfo: '1st Test, Day 1, Optus Stadium, Perth',
+      t1: 'AUS', // team1 kadu - t1 ani pettu!
+      t2: 'NZ',  // team2 kadu - t2 ani pettu!
+      s1: '60-2 (19.2)', // score kadu - s1 ani pettu!
+      s2: 'Yet To Bat',
+      need: 'Day 1: S1 - DEMO',
+      startTime: null,
+      venue: 'Perth',
+      crr: '3.10' // Nee kotha field - Ikkada pettukovachu!
+    },
+    {
+      id: 'can-ita-1',
+      type: 'live',
+      series: "Men's Cricket World Cup Qualifier Playoff",
+      matchInfo: '9th ODI, Kirtipur',
+      t1: 'CAN',
+      t2: 'ITA',
+      s1: '32-1 (7.1)',
+      s2: 'Yet To Bat',
+      need: 'ITA opt to bowl - DEMO',
+      startTime: null,
+      venue: 'Kirtipur'
+    }
   ];
-  renderHome(currentFilter); renderChips();
+  renderHome(currentFilter || 'live'); // Live (2) tab immediate ga update avuthundi
+  renderChips();
 }
 function renderChips(){
   let seriesList=['All',...new Set(allMatches.map(m=>m.series))];
