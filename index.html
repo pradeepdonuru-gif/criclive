@@ -97,6 +97,9 @@ header{background:#fff;padding:10px 14px;display:flex;align-items:center;justify
 <div class="bottom"><div class="active" onclick="show('homeScreen')">🏠<br>Home</div><div>🏆<br>NZvsAUS</div><div onclick="show('homeScreen')">🏏<br>Matches</div><div>👥<br>Social</div><div>📰<br>Stories</div></div>
 
 <script>
+ window.onerror = function (msg, url, line) {
+  alert("JS Error on line " + line + ": " + msg);
+};
 let allMatches=[];
 let currentFilter='live';
 let selectedSeries='All';
