@@ -3,7 +3,7 @@
  * @param {number} totalRuns - Current team score (e.g., 60)
  * @param {number} totalLegalBalls - Total valid deliveries bowled (e.g., 116 for 19.2 overs)
  */
-export function calculateMatchStats(totalRuns, totalLegalBalls) {
+function calculateMatchStats(totalRuns, totalLegalBalls) {
   const completedOvers = Math.floor(totalLegalBalls / 6);
   const ballsInCurrentOver = totalLegalBalls % 6;
 
