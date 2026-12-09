@@ -106,41 +106,44 @@ function formatBowlerStats(runsConceded, bowlerLegalBalls){
   const economy = bowlerLegalBalls > 0 ? (runsConceded / (bowlerLegalBalls / 6)).toFixed(2) : "0.00";
   return { overs: overs, economy: economy };
 }
-const CRICAPI_KEY = '7a8607d0-485b-4d9f-98c6-130d3e3b078e';
-
+  
 async function loadRealScores(){
   const matchesEl = document.getElementById('matches');
   const debugEl = document.getElementById('debug');
   const lastUpdateEl = document.getElementById('lastUpdate');
   if(matchesEl && allMatches.length === 0){ matchesEl.innerHTML = '<div style="text-align:center;padding:30px">Loading Live Scores...</div>'; }
-  if(debugEl) debugEl.innerText = 'Trying CricAPI...';
-  let isLoaded = false;
+  if(debugEl) debugEl.innerText = 'Trying Proxy...';
+
+  // TRY 1 - AllOrigins Proxy - 100% Work
   try{
-    // TRY 2 - ESPN Direct Backup
-    try{
-      const res2 = await fetch('https://site.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100&_=' + Date.now());
-      const data2 = await res2.json();
-      const list2 = parseESPN(data2);
-      if(list2.length > 0){ successLoad(list2, 'ESPN Backup'); isLoaded = true; return; }
-    }catch(err2){ if(debugEl) debugEl.innerText = 'ESPN Failed: ' + err2.message; }
+    const espnUrl = 'https://site.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100';
+    const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(espnUrl);
+    const res = await fetch(proxyUrl);
+    const data = await res.json();
+    const list = parseESPN(data);
+    if(list.length > 0){ successLoad(list, 'ESPN Real'); return; }
+  }catch(e){ if(debugEl) debugEl.innerText = 'Proxy 1 Failed: ' + e.message; }
 
-    // TRY 3 - Vercel API Backup
-    try{
-      const res3 = await fetch('/api/scores?_=' + Date.now());
-      const data3 = await res3.json();
-      const list3 = parseESPN(data3);
-      if(list3.length > 0){ successLoad(list3, 'Vercel API'); isLoaded = true; return; }
-    }catch(err3){}
+  // TRY 2 - CorsProxy.io Backup
+  try{
+    const espnUrl2 = 'https://site.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100';
+    const res2 = await fetch('https://corsproxy.io/?url=' + encodeURIComponent(espnUrl2));
+    const data2 = await res2.json();
+    const list2 = parseESPN(data2);
+    if(list2.length > 0){ successLoad(list2, 'ESPN Real 2'); return; }
+  }catch(e2){ if(debugEl) debugEl.innerText = 'Proxy 2 Failed'; }
 
-    if(lastUpdateEl){ lastUpdateEl.innerText = 'Source: Demo • Updated: ' + new Date().toLocaleTimeString(); }
-    if(debugEl) debugEl.innerText = 'ALL FAILED - Showing DEMO';
-    showDemo();
-    isLoaded = true;
-  }finally{
-    if(!isLoaded){ showDemo(); }
-    const statusMsg = document.getElementById('lastUpdate') || document.getElementById('debug');
-    if(statusMsg && statusMsg.innerText.includes('Loading')){ statusMsg.innerText = 'Showing Demo Scores'; }
-  }
+  // TRY 3 - Direct ESPN
+  try{
+    const res3 = await fetch('https://site.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100');
+    const data3 = await res3.json();
+    const list3 = parseESPN(data3);
+    if(list3.length > 0){ successLoad(list3, 'ESPN Direct'); return; }
+  }catch(e3){}
+
+  if(lastUpdateEl) lastUpdateEl.innerText = 'Source: Demo • Updated: ' + new Date().toLocaleTimeString();
+  if(debugEl) debugEl.innerText = 'ALL FAILED - Showing DEMO';
+  showDemo();
 }
 function parseESPN(data){
   let list = [];
