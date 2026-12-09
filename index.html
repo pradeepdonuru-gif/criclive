@@ -60,31 +60,31 @@ header{background:#fff;padding:12px 15px;display:flex;justify-content:space-betw
 <div class="detail-tabs"><button>Fantasy</button><button>Commentary</button><button class="active">Live</button><button>Scorecard</button><button>Graphs</button></div>
 <div class="live-header">
 <div class="live-top">
-<div><div style="display:flex;align-items:center;gap:8px"><span style="font-size:28px">🏏</span><b style="font-size:18px" id="detailTeam">NEP-A</b></div><div class="live-score" id="detailScore">53-2 <span style="font-size:16px;color:#ccc">8.0</span></div></div>
+<div><div style="display:flex;align-items:center;gap:8px"><span style="font-size:28px">🏏</span><b style="font-size:18px" id="detailTeam">AUS</b></div><div class="live-score" id="detailScore">39-2 <span style="font-size:16px;color:#ccc">15.4</span></div></div>
 <div class="live-big" id="detailSix">6</div>
 </div>
-<div class="live-stats"><span>CRR: <b style="color:#fff" id="crr">6.62</b></span><span>RRR: <b style="color:#fff" id="rrr">9.40</b></span><span>Target: <b style="color:#fff">147 (DLS)</b></span></div>
+<div class="live-stats"><span>CRR: <b style="color:#fff" id="crr">2.50</b></span><span>RRR: <b style="color:#fff" id="rrr">-</b></span><span>Target: <b style="color:#fff">-</b></span></div>
 </div>
 <div class="live-need">🔊 Live Match</div>
-<div style="text-align:center;color:#b8860b;font-weight:700;padding:6px" id="detailNeed">NEP-A need 94 runs in 60 balls</div>
-<div class="over-scroll"><b>Over 9</b><span class="ball">0</span><span class="ball">1</span><span class="ball">1</span><span class="ball">2</span><span class="ball">2</span><span class="ball six">6</span><span>= 12</span></div>
+<div style="text-align:center;color:#b8860b;font-weight:700;padding:6px" id="detailNeed">Day 1: S1</div>
+<div class="over-scroll"><b>Over 16</b><span class="ball">0</span><span class="ball">1</span><span class="ball">1</span><span class="ball">2</span><span class="ball">2</span><span class="ball six">6</span><span>= 12</span></div>
 <div class="win-wrap">
-<div style="display:flex;justify-content:space-between"><span id="winTeam1">NEP-A</span><span>Win %</span><span id="winTeam2">BRN</span></div>
+<div style="display:flex;justify-content:space-between"><span id="winTeam1">AUS</span><span>Win %</span><span id="winTeam2">NZ</span></div>
 <div style="display:flex;justify-content:space-between;font-weight:800;font-size:18px"><span id="win1">58%</span><span id="win2">42%</span></div>
 <div class="win-bar"><div style="width:58%" id="winBar1"></div><div style="width:42%" id="winBar2"></div></div>
 </div>
 <div class="batter-table">
 <table>
 <tr><th>Batter</th><th>R (B)</th><th>4s</th><th>6s</th><th>SR</th></tr>
-<tr><td>Deepak Bohara</td><td>24 (21)</td><td>1</td><td>2</td><td>114.29</td></tr>
-<tr><td>Bibek Kumar Yadav 🏏</td><td>26 (17)</td><td>1</td><td>1</td><td>152.94</td></tr>
+<tr><td>Travis Head</td><td>24 (21)</td><td>1</td><td>2</td><td>114.29</td></tr>
+<tr><td>Steve Smith 🏏</td><td>26 (17)</td><td>1</td><td>1</td><td>152.94</td></tr>
 </table>
-<div style="display:flex;justify-content:space-between;color:#888;font-size:13px;margin-top:10px"><span>P'ship: 38(26)</span><span>Last wkt: D Dumre 0 (1)</span></div>
+<div style="display:flex;justify-content:space-between;color:#888;font-size:13px;margin-top:10px"><span>P'ship: 38(26)</span><span>Last wkt: Marnus 0 (1)</span></div>
 </div>
 <div class="batter-table">
 <table>
 <tr><th>Bowler</th><th>W-R</th><th>Overs</th><th>Econ</th></tr>
-<tr><td>Imran Anwar ●</td><td>0-12</td><td>1.0</td><td>12.00</td></tr>
+<tr><td>Trent Boult ●</td><td>0-12</td><td>1.0</td><td>12.00</td></tr>
 </table>
 </div>
 <div class="ad">📢 <b>Your Ad Here</b> - Grow Your Business With Digital Marketing<br><span style="font-size:12px;color:#888">Ad Space - ₹500 / Month - Contact CRICLIVE</span></div>
@@ -93,92 +93,53 @@ header{background:#fff;padding:12px 15px;display:flex;justify-content:space-betw
 <div class="bottom"><div class="active" onclick="show('homeScreen')">🏠<br>Home</div><div onclick="show('liveDetailScreen')">📋<br>Scorecard</div><div>🏆<br>Points</div><div>💬<br>Commentary</div><div>📰<br>News</div></div>
 
 <script>
-const CRICAPI_KEY = "7a8607d0-485b-4d9f-98c6-130d3e3b078e";
 let allMatches = [];
 let currentFilter = 'live';
-function getFlag(t){let m={'IND':'🇮🇳','AUS':'🇦🇺','ENG':'🏴󐁧󐁢󐁥󐁮󐁧󐁿','PAK':'🇵🇰','NEP':'🇳🇵','BRN':'🇧🇭','NZ':'🇳🇿','WI':'🌴','THA':'🇹🇭','JSY':'🇯🇪','UGN':'🇺🇬','NEP-A':'🇳🇵','WIW':'🌴','PAKW':'🇵🇰'};return m[t]||'🏏';}
+function getFlag(t){let m={'IND':'🇮🇳','AUS':'🇦🇺','ENG':'🏴󐁧󐁢󐁥󐁮󐁧󐁿','PAK':'🇵🇰','NEP':'🇳🇵','BRN':'🇧🇭','NZ':'🇳🇿','WI':'🌴','THA':'🇹🇭','JSY':'🇯🇪','UGN':'🇺🇬','CAN':'🇨🇦','ITA':'🇮🇹','WIW':'🌴','PAKW':'🇵🇰','RSA':'🇿🇦','PAK-U19':'🇵🇰','ENG-U19':'🏴󐁧󐁢󐁥󐁮󐁧󐁿'};return m[t]||'🏏';}
 
 async function loadRealScores(){
   document.getElementById('matches').innerHTML='<div style="text-align:center;padding:30px">Loading Live Scores...</div>';
-  let merged = [];
-  let seen = new Set();
   try{
     let proxy = 'https://corsproxy.io/?url=';
     let espnUrl = 'https://hs-consumer-api.espncricinfo.com/v1/pages/matches/current?lang=en';
     let res = await fetch(proxy + encodeURIComponent(espnUrl));
     let data = await res.json();
+    let espnMatches = [];
     if(data.content && data.content.matches){
       data.content.matches.forEach(m=>{
         let t1 = m.teams && m.teams[0] ? m.teams[0].team.shortName : 'Team 1';
         let t2 = m.teams && m.teams[1] ? m.teams[1].team.shortName : 'Team 2';
         let s1 = m.teams && m.teams[0] && m.teams[0].score ? m.teams[0].score : 'Yet To Bat';
         let s2 = m.teams && m.teams[1] && m.teams[1].score ? m.teams[1].score : 'Yet To Bat';
-        let key = t1+'-'+t2;
-        if(!seen.has(key)){
-          seen.add(key);
-          merged.push({id:'espn-'+(m.objectId||Math.random()), type:m.state==='live'?'live':(m.state==='result'?'result':'upcoming'), series:m.series ? m.series.longName : 'Live Cricket', matchInfo:(m.format||'')+', '+(m.ground ? m.ground.longName : ''), t1:t1, t2:t2, s1:s1, s2:s2, need:m.statusText || m.status || '', venue:m.ground ? m.ground.smallName : ''});
-        }
+        let startTime = m.startDateTime || m.startTime || null;
+        espnMatches.push({
+          id:'espn-'+(m.objectId||Math.random()),
+          type: m.state==='live' ? 'live' : (m.state==='result' ? 'result' : 'upcoming'),
+          series: m.series ? m.series.longName : 'Live Cricket',
+          matchInfo: (m.format||'')+', '+(m.ground ? m.ground.longName : ''),
+          t1:t1, t2:t2, s1:s1, s2:s2,
+          need: m.statusText || m.status || '',
+          startTime: startTime,
+          venue: m.ground ? m.ground.smallName : ''
+        });
       });
+    }
+    if(espnMatches.length>0){
+      allMatches = espnMatches;
+      document.getElementById('lastUpdate').innerText = 'Source: ESPN API (Unlimited) • Live ('+espnMatches.filter(x=>x.type=='live').length+') • Updated: '+new Date().toLocaleTimeString();
+      renderHome(currentFilter);
+      return;
     }
   }catch(e){ console.log("ESPN failed", e); }
-
-  try{
-    let res2 = await fetch('https://api.cricapi.com/v1/currentMatches?apikey='+CRICAPI_KEY+'&offset=0');
-    let data2 = await res2.json();
-    if(data2 && data2.data){
-      data2.data.forEach(m=>{
-        let t1 = m.teams && m.teams[0] || 'Team 1';
-        let t2 = m.teams && m.teams[1] || 'Team 2';
-        let already = merged.some(x => (x.t1.includes(t1) || t1.includes(x.t1)) && (x.t2.includes(t2) || t2.includes(x.t2)));
-        if(already) return;
-        let key = t1+'-'+t2;
-        if(seen.has(key)) return;
-        seen.add(key);
-        let s1 = m.score && m.score[0] ? m.score[0].r+'/'+m.score[0].w+' ('+m.score[0].o+')' : 'Yet To Bat';
-        let s2 = m.score && m.score[1] ? m.score[1].r+'/'+m.score[1].w+' ('+m.score[1].o+')' : 'Yet To Bat';
-        let need = m.status || '';
-        if(m.matchStarted && !m.matchEnded && m.score && m.score.length==2 && m.matchType && !m.matchType.toLowerCase().includes('test')){
-          let target = m.score[0].r + 1;
-          let runsNeed = target - (m.score[1].r || 0);
-          let totalOvers = m.matchType.toLowerCase().includes('odi') ? 50 : 20;
-          let oversBowled = parseFloat(m.score[1].o || 0);
-          let ballsBowled = Math.floor(oversBowled)*6 + Math.round((oversBowled%1)*10);
-          let ballsLeft = totalOvers*6 - ballsBowled;
-          if(runsNeed>0) need = t2 + ' need ' + runsNeed + ' runs in ' + ballsLeft + ' balls';
-        }
-        if(m.matchType && m.matchType.toLowerCase().includes('test')){ need = m.status || 'Day 1'; }
-        merged.push({id:m.id, type:m.matchStarted && !m.matchEnded ? 'live' : (m.matchEnded ? 'result' : 'upcoming'), series:m.series || m.name || 'Live Cricket', matchInfo:(m.matchType ? m.matchType.toUpperCase() : '')+', '+(m.venue || ''), t1:t1, t2:t2, s1:s1, s2:s2, need:need, venue:m.venue || ''});
-      });
-    }
-  }catch(e2){ console.log("CricAPI failed", e2); }
-
-  try{
-    let res3 = await fetch('https://api.cricapi.com/v1/matches?apikey='+CRICAPI_KEY+'&offset=0');
-    let data3 = await res3.json();
-    if(data3 && data3.data){
-      data3.data.forEach(m=>{
-        if(!m.matchStarted){
-          let t1 = m.teams && m.teams[0] || 'TBD';
-          let t2 = m.teams && m.teams[1] || 'TBD';
-          let already = merged.some(x => (x.t1.includes(t1) || t1.includes(x.t1)) && (x.t2.includes(t2) || t2.includes(x.t2)));
-          if(already) return;
-          merged.push({id:m.id, type:'upcoming', series:m.series || m.name || 'Upcoming Cricket', matchInfo:(m.matchType ? m.matchType.toUpperCase() : '')+', '+(m.venue || ''), t1:t1, t2:t2, s1:'Yet To Bat', s2:'Yet To Bat', need:m.status || 'Upcoming', startTime:m.dateTimeGMT, venue:m.venue || ''});
-        }
-      });
-    }
-  }catch(e3){ console.log("Upcoming failed", e3); }
-
-  if(merged.length>0){
-    allMatches = merged;
-    document.getElementById('lastUpdate').innerText = 'Source: ESPN + CricAPI • Live ('+merged.filter(m=>m.type=='live').length+') • Updated: '+new Date().toLocaleTimeString();
-    renderHome(currentFilter);
-    return;
-  }
   showDemo();
 }
 
 function showDemo(){
-  allMatches=[{id:'1',type:'live',series:"Gelephu Men's T20I Series 2026",matchInfo:'7th T20, Gelephu, Bhutan',t1:'BRN',t2:'NEP-A',s1:'146-6 (18.0)',s2:'53-2 (8.0)',need:'NEP-A need 94 runs in 60 balls',venue:'Bhutan'}];
+  allMatches=[
+    {id:'1',type:'live',series:"New Zealand tour of Australia 2026",matchInfo:'Test, Wellington',t1:'AUS',t2:'NZ',s1:'39-2 (15.4)',s2:'Yet To Bat',need:'Day 1: S1',venue:'Wellington'},
+    {id:'2',type:'live',series:"Italy tour of Canada 2026",matchInfo:'ODI, Toronto',t1:'CAN',t2:'ITA',s1:'23-0 (3.4)',s2:'Yet To Bat',need:'ITA opt to bowl',venue:'Toronto'}
+  ];
+  document.getElementById('lastUpdate').innerText = 'Source: Demo • Updated: '+new Date().toLocaleTimeString();
   renderHome(currentFilter);
 }
 
@@ -193,7 +154,7 @@ function renderHome(f='live'){
   if(tabs[3]) tabs[3].innerText = 'Finished ('+resultCount+')';
   let filtered = allMatches.filter(m=> f=='all' || m.type==f);
   if(f=='live' && filtered.length==0){
-    document.getElementById('matches').innerHTML = '<div style="text-align:center;padding:30px"><h3 style="font-size:18px">No Live Matches Right Now</h3><p style="color:#888;margin:10px 0">Next matches coming soon...</p><button onclick="filterHome(\'upcoming\', document.querySelectorAll(\'.tabs button\')[2])" style="background:#111;color:#fff;border:none;padding:10px 20px;border-radius:20px;font-weight:700;cursor:pointer">See Upcoming Matches →</button></div><div style="text-align:center;color:#888;font-size:13px;margin-top:10px">Check Finished tab for today results</div>';
+    document.getElementById('matches').innerHTML = '<div style="text-align:center;padding:30px"><h3 style="font-size:18px">No Live Matches Right Now</h3><p style="color:#888;margin:10px 0">Next matches coming soon...</p><button onclick="filterHome(\'upcoming\', document.querySelectorAll(\'.tabs button\')[2])" style="background:#111;color:#fff;border:none;padding:10px 20px;border-radius:20px;font-weight:700;cursor:pointer">See Upcoming Matches →</button></div>';
     let up = allMatches.filter(m=>m.type=='upcoming').slice(0,3);
     if(up.length>0){
       let html = '<div style="padding:0 10px"><h3 style="padding:10px">🔜 Upcoming</h3>';
@@ -252,7 +213,7 @@ function updateCountdowns(){
 }
 setInterval(updateCountdowns, 1000);
 loadRealScores();
-setInterval(loadRealScores, 60000);
+setInterval(loadRealScores, 120000);
 </script>
 </body>
 </html>
