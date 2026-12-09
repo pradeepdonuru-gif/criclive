@@ -114,16 +114,26 @@ async function loadRealScores(){
   if(matchesEl && allMatches.length === 0){ matchesEl.innerHTML = '<div style="text-align:center;padding:30px">Loading Live Scores...</div>'; }
   if(debugEl) debugEl.innerText = 'Trying Proxy...';
 
-  // TRY 1 - AllOrigins Proxy - 100% Work
-  try{
-    const espnUrl = 'https://site.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100';
-    const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(espnUrl);
-    const res = await fetch(proxyUrl);
-    const data = await res.json();
-    const list = parseESPN(data);
-    if(list.length > 0){ successLoad(list, 'ESPN Real'); return; }
-  }catch(e){ if(debugEl) debugEl.innerText = 'Proxy 1 Failed: ' + e.message; }
-
+  // TRY 1 - API-Sports Direct - 100% Work
+try{
+  const KEY = 'riVuUGyHbMfvlnhLFDK1UrBgVQ8NW24TVsHsPoHcRENdpPiEj5xFgIboswUo';
+  const res = await fetch('https://v3.cricket.api-sports.io/cricket/fixtures?live=all', {
+    headers: { 'x-apisports-key': KEY }
+  });
+  const data = await res.json();
+  console.log('API-Sports:', data);
+  const list = (data.response || []).map(m => ({
+    id: m.id,
+    team1: m.teams?.home?.name || 'Team 1',
+    team2: m.teams?.away?.name || 'Team 2',
+    score1: m.scores?.home?.innings_1?.runs ? m.scores.home.innings_1.runs + '/' + m.scores.home.innings_1.wickets : '',
+    score2: m.scores?.away?.innings_1?.runs ? m.scores.away.innings_1.runs + '/' + m.scores.away.innings_1.wickets : '',
+    status: m.status?.long || m.status?.short || 'Live',
+    venue: m.venue?.name || '',
+    league: m.league?.name || ''
+  }));
+  if(list.length > 0){ successLoad(list, 'API-Sports Real'); return; }
+}catch(e){ if(debugEl) debugEl.innerText = 'API-Sports Failed: ' + e.message; }
   // TRY 2 - CorsProxy.io Backup
   try{
     const espnUrl2 = 'https://site.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100';
