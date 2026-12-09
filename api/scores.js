@@ -1,18 +1,28 @@
-export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET');
-  res.setHeader('Cache-Control', 'no-store');
-  try {
-    const r = await fetch('https://site.web.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100', {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15',
-        'Accept': 'application/json',
-        'Referer': 'https://www.espn.com/'
-      }
-    });
-    const text = await r.text();
-    res.status(200).send(text);
-  } catch (e) {
-    res.status(500).json({ error: e.message, events: [] });
-  }
+/**
+ * Derives consistent cricket stats from total legal balls bowled.
+ * @param {number} totalRuns - Current team score (e.g., 60)
+ * @param {number} totalLegalBalls - Total valid deliveries bowled (e.g., 116 for 19.2 overs)
+ */
+export function calculateMatchStats(totalRuns, totalLegalBalls) {
+  const completedOvers = Math.floor(totalLegalBalls / 6);
+  const ballsInCurrentOver = totalLegalBalls % 6;
+
+  // Format as "19.2"
+  const formattedOvers = `${completedOvers}.${ballsInCurrentOver}`;
+
+  // True overs in decimal (e.g., 116 / 6 = 19.333...)
+  const trueOvers = totalLegalBalls / 6;
+
+  // Current Run Rate (60 / 19.333 = 3.10)
+  const crr = trueOvers > 0 ? (totalRuns / trueOvers).toFixed(2) : "0.00";
+
+  // Active over number (e.g., 19.2 overs means Over 20 is currently in progress)
+  const currentOverNumber = completedOvers + 1;
+
+  return {
+    formattedOvers,
+    crr,
+    currentOverNumber,
+    ballsInCurrentOver,
+  };
 }
