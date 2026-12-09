@@ -99,41 +99,54 @@ function getFlag(t){let m={'IND':'🇮🇳','AUS':'🇦🇺','ENG':'🏴󐁧󐁢
 
 async function loadRealScores(){
   document.getElementById('matches').innerHTML='<div style="text-align:center;padding:30px">Loading Live Scores...</div>';
+  
+  // 3 PROXIES RACE - Edhi fast ga vasthe adhi teesuko!
+  let proxies = [
+    'https://corsproxy.io/?url=',
+    'https://api.allorigins.win/raw?url=',
+    'https://api.codetabs.com/v1/proxy?quest='
+  ];
+  let espnUrl = 'https://hs-consumer-api.espncricinfo.com/v1/pages/matches/current?lang=en';
+  
+  // Race - 3 proxies okesari adugu, edhi mundhu vasthe adhi
+  let fetchPromises = proxies.map(p => 
+    fetch(p + encodeURIComponent(espnUrl)).then(r=>r.json()).catch(()=>null)
+  );
+  
   try{
-    let proxy = 'https://corsproxy.io/?url=';
-    let espnUrl = 'https://hs-consumer-api.espncricinfo.com/v1/pages/matches/current?lang=en';
-    let res = await fetch(proxy + encodeURIComponent(espnUrl));
-    let data = await res.json();
+    let data = await Promise.race(fetchPromises);
+    // Race lo null vasthe, next try chey
+    if(!data || !data.content){
+      data = await Promise.any(fetchPromises);
+    }
     let espnMatches = [];
-    if(data.content && data.content.matches){
+    if(data && data.content && data.content.matches){
       data.content.matches.forEach(m=>{
         let t1 = m.teams && m.teams[0] ? m.teams[0].team.shortName : 'Team 1';
         let t2 = m.teams && m.teams[1] ? m.teams[1].team.shortName : 'Team 2';
         let s1 = m.teams && m.teams[0] && m.teams[0].score ? m.teams[0].score : 'Yet To Bat';
         let s2 = m.teams && m.teams[1] && m.teams[1].score ? m.teams[1].score : 'Yet To Bat';
-        let startTime = m.startDateTime || m.startTime || null;
         espnMatches.push({
           id:'espn-'+(m.objectId||Math.random()),
-          type: m.state==='live' ? 'live' : (m.state==='result' ? 'result' : 'upcoming'),
+          type: m.state==='live'?'live':(m.state==='result'?'result':'upcoming'),
           series: m.series ? m.series.longName : 'Live Cricket',
           matchInfo: (m.format||'')+', '+(m.ground ? m.ground.longName : ''),
-          t1:t1, t2:t2, s1:s1, s2:s2,
+          t1, t2, s1, s2,
           need: m.statusText || m.status || '',
-          startTime: startTime,
+          startTime: m.startDateTime || null,
           venue: m.ground ? m.ground.smallName : ''
         });
       });
     }
     if(espnMatches.length>0){
       allMatches = espnMatches;
-      document.getElementById('lastUpdate').innerText = 'Source: ESPN API (Unlimited) • Live ('+espnMatches.filter(x=>x.type=='live').length+') • Updated: '+new Date().toLocaleTimeString();
+      document.getElementById('lastUpdate').innerText = 'Source: ESPN Fast • Live ('+espnMatches.filter(x=>x.type=='live').length+') • Updated: '+new Date().toLocaleTimeString();
       renderHome(currentFilter);
       return;
     }
-  }catch(e){ console.log("ESPN failed", e); }
+  }catch(e){ console.log("ESPN Fast failed", e); }
   showDemo();
 }
-
 function showDemo(){
   allMatches=[
     {id:'1',type:'live',series:"New Zealand tour of Australia 2026",matchInfo:'Test, Wellington',t1:'AUS',t2:'NZ',s1:'39-2 (15.4)',s2:'Yet To Bat',need:'Day 1: S1',venue:'Wellington'},
