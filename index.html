@@ -202,9 +202,44 @@ function showDemo(){
   allMatches=[{id:'1',type:'live',series:"Gelephu Men's T20I Series 2026",matchInfo:'7th T20, Gelephu, Bhutan',t1:'BRN',t2:'NEP-A',s1:'146-6 (18.0)',s2:'53-2 (8.0)',need:'NEP-A need 94 runs in 60 balls (DLS)',venue:'Bhutan'}];
   renderHome(currentFilter);
 }
+// FIX 1: renderHome - Tab counts dynamic + No Live ayithe Upcoming chupinchu
 function renderHome(f='live'){
   currentFilter=f;
-  let filtered=allMatches.filter(m=>f=='all'||m.type==f);
+  
+  // Update Tab Counts Real Time
+  let liveCount = allMatches.filter(m=>m.type=='live').length;
+  let upcomingCount = allMatches.filter(m=>m.type=='upcoming').length;
+  let resultCount = allMatches.filter(m=>m.type=='result').length;
+  let tabs = document.querySelectorAll('.tabs button');
+  if(tabs[0]) tabs[0].innerText = `Live (${liveCount})`;
+  if(tabs[2]) tabs[2].innerText = `Upcoming (${upcomingCount})`;
+  if(tabs[3]) tabs[3].innerText = `Finished (${resultCount})`;
+
+  let filtered = allMatches.filter(m=> f=='all' || m.type==f);
+  
+  // If Live is 0, show Upcoming instead of empty - like CREX does
+  if(f=='live' && filtered.length==0){
+    document.getElementById('matches').innerHTML = `
+      <div style="text-align:center;padding:30px">
+        <h3 style="font-size:18px">No Live Matches Right Now</h3>
+        <p style="color:#888;margin:10px 0">Next matches coming soon...</p>
+        <button onclick="filterHome('upcoming', document.querySelectorAll('.tabs button')[2])" style="background:#111;color:#fff;border:none;padding:10px 20px;border-radius:20px;font-weight:700;cursor:pointer">See Upcoming Matches →</button>
+      </div>
+      <div style="text-align:center;color:#888;font-size:13px;margin-top:10px">Check Finished tab for today's results</div>
+    `;
+    // Also show upcoming matches below automatically
+    let up = allMatches.filter(m=>m.type=='upcoming').slice(0,3);
+    if(up.length>0){
+      let html = '<div style="padding:0 10px"><h3 style="padding:10px">🔜 Upcoming</h3>';
+      up.forEach(m=>{
+        html += `<div class="series"><div class="series-title">🏆 ${m.series}</div><div class="match"><div style="font-size:12px;color:#777">${m.matchInfo}</div><div class="team"><div class="team-left"><span class="flag">${getFlag(m.t1)}</span>${m.t1}</div><span><b>${m.s1}</b></span></div><div class="team"><div class="team-left"><span class="flag">${getFlag(m.t2)}</span>${m.t2}</div><span><b>${m.s2}</b></span></div><div class="need">${m.need}</div></div></div>`;
+      });
+      html += '</div>';
+      document.getElementById('matches').innerHTML += html;
+    }
+    return;
+  }
+
   let seriesMap={}; filtered.forEach(m=>{if(!seriesMap[m.series])seriesMap[m.series]=[];seriesMap[m.series].push(m);});
   let html='';
   Object.keys(seriesMap).forEach(series=>{
@@ -214,8 +249,13 @@ function renderHome(f='live'){
     });
     html+=`</div>`;
   });
-  document.getElementById('matches').innerHTML=html||'<div style="text-align:center;padding:30px"><h3>No Live Matches</h3></div>';
+  document.getElementById('matches').innerHTML=html||'<div style="text-align:center;padding:30px"><h3>No Matches</h3></div>';
 }
+
+// FIX 2: ESPN Live detection - Test matches ni kuda Live ga chupinchu
+// loadRealScores lo ESPN part lo ee line marchu:
+// OLD: type: m.state==='live'?'live':...
+// NEW: type: (m.state==='live' || m.statusText?.includes('Day')) ? 'live' : ...
 function openLiveDetail(id){
   let m=allMatches.find(x=>x.id==id)||allMatches[0];
   // Update Live Detail with real score
