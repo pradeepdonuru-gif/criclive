@@ -1,28 +1,10 @@
-/**
- * Derives consistent cricket stats from total legal balls bowled.
- * @param {number} totalRuns - Current team score (e.g., 60)
- * @param {number} totalLegalBalls - Total valid deliveries bowled (e.g., 116 for 19.2 overs)
- */
-function calculateMatchStats(totalRuns, totalLegalBalls) {
-  const completedOvers = Math.floor(totalLegalBalls / 6);
-  const ballsInCurrentOver = totalLegalBalls % 6;
-
-  // Format as "19.2"
-  const formattedOvers = `${completedOvers}.${ballsInCurrentOver}`;
-
-  // True overs in decimal (e.g., 116 / 6 = 19.333...)
-  const trueOvers = totalLegalBalls / 6;
-
-  // Current Run Rate (60 / 19.333 = 3.10)
-  const crr = trueOvers > 0 ? (totalRuns / trueOvers).toFixed(2) : "0.00";
-
-  // Active over number (e.g., 19.2 overs means Over 20 is currently in progress)
-  const currentOverNumber = completedOvers + 1;
-
-  return {
-    formattedOvers,
-    crr,
-    currentOverNumber,
-    ballsInCurrentOver,
-  };
+export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  try {
+    const r = await fetch('https://api.cricapi.com/v1/currentMatches?apikey=7a8607d0-485b-4d9f-98c6-130d3e3b078e&offset=0');
+    const d = await r.json();
+    res.status(200).json(d);
+  } catch (e) {
+    res.status(500).json({ status: 'error', message: e.message });
+  }
 }
