@@ -109,28 +109,24 @@ function getFlag(t){
 // ===== NEW ADDED - FAST DIRECT ESPN + BACKUP + DEBUG =====
 async function loadRealScores(){
   document.getElementById('matches').innerHTML='<div style="text-align:center;padding:30px">Loading Live Scores...</div>';
-  document.getElementById('debug').innerText='Trying ESPN Direct...';
-  // TRY 1 - DIRECT ESPN - NO PROXY - CACHE BUSTER ADDED
-  try{
-    let res = await fetch('/api/scores?_=' + Date.now());
-    document.getElementById('debug').innerText='ESPN Status: ' + res.status;
-    let data = await res.json();
-    document.getElementById('debug').innerText='ESPN Events: ' + (data.events ? data.events.length : 0);
-    let list = parseESPN(data);
-    if(list.length>0){ successLoad(list,'ESPN Direct'); return; }
-  }catch(e){ document.getElementById('debug').innerText='Direct Failed: '+e.message; }
-
-  // TRY 2 - BACKUP VIA ALLORIGINS
-  try{
-    document.getElementById('debug').innerText='Trying Backup...';
-    let res2 = await fetch('/api/scores?_=' + Date.now());
-    let data2 = await res2.json();
-    let list2 = parseESPN(data2);
-    if(list2.length>0){ successLoad(list2,'ESPN Backup'); return; }
-  }catch(e2){ document.getElementById('debug').innerText='Backup Failed: '+e2.message; }
-
+  document.getElementById('debug').innerText='Trying Live...';
+  let urls = [
+    '/api/scores?_=' + Date.now(),
+    'https://corsproxy.io/?url=' + encodeURIComponent('https://site.web.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100'),
+    'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent('https://site.web.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100')
+  ];
+  for(let i=0; i<urls.length; i++){
+    try{
+      document.getElementById('debug').innerText='Trying Source '+(i+1)+'...';
+      let res = await fetch(urls[i]);
+      let data = await res.json();
+      let list = parseESPN(data);
+      if(list.length>0){ successLoad(list,'Live Source '+(i+1)); return; }
+      else { document.getElementById('debug').innerText='Source '+(i+1)+' gave 0 events - Data: '+JSON.stringify(data).substring(0,100); }
+    }catch(e){ document.getElementById('debug').innerText='Source '+(i+1)+' Failed: '+e.message; }
+  }
   document.getElementById('lastUpdate').innerText = 'Source: Demo (ESPN Busy) • Updated: '+new Date().toLocaleTimeString();
-  document.getElementById('debug').innerText = 'BOTH FAILED - Showing DEMO - Check Internet / Try Chrome';
+  document.getElementById('debug').innerText = 'ALL FAILED - Showing DEMO';
   showDemo();
 }
 function parseESPN(data){
