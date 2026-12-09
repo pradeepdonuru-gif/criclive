@@ -97,39 +97,31 @@ header{background:#fff;padding:10px 14px;display:flex;align-items:center;justify
 <div class="bottom"><div class="active" onclick="show('homeScreen')">🏠<br>Home</div><div>🏆<br>NZvsAUS</div><div onclick="show('homeScreen')">🏏<br>Matches</div><div>👥<br>Social</div><div>📰<br>Stories</div></div>
 
 <script>
- window.onerror = function (msg, url, line) {
-  alert("JS Error on line " + line + ": " + msg);
-};
-let allMatches=[];
-let currentFilter='live';
-let selectedSeries='All';
-function getFlag(t){
-  let m={'IND':'🇮🇳','AUS':'🇦🇺','ENG':'🏴󐁧󐁢󐁥󐁮󐁧󐁿','PAK':'🇵🇰','NEP':'🇳🇵','BRN':'🇧🇭','NZ':'🇳🇿','WI':'🌴','THA':'🇹🇭','JSY':'🇯🇪','UGN':'🇺🇬','CAN':'🇨🇦','ITA':'🇮🇹','BAN':'🇧🇩','SL':'🇱🇰','AFG':'🇦🇫','ZIM':'🇿🇼','IRE':'🇮🇪','NED':'🇳🇱','SCO':'🏴󐁧󐁢󐁳󐁣󐁴󐁿','UAE':'🇦🇪','OMA':'🇴🇲','HKG':'🇭🇰','MYS':'🇲🇾','SIN':'🇸🇬','NAM':'🇳🇦','KEN':'🇰🇪','USA':'🇺🇸','RSA':'🇿🇦','WIW':'🌴','PAKW':'🇵🇰','INDW':'🇮🇳','AUSW':'🇦🇺','ENGW':'🏴󐁧󐁢󐁥󐁮󐁧󐁿'};
-  for(let k in m){ if(t && t.includes(k)) return m[k]; }
+let allMatches = [];
+let currentFilter = 'live';
+let selectedSeries = 'All';
+
+function getFlag(t) {
+  let m = {
+    'IND':'🇮🇳','AUS':'🇦🇺','ENG':'🏴󠁧󠁢󠁥󠁮󠁧󠁿','PAK':'🇵🇰','NEP':'🇳🇵','BRN':'🇧🇭',
+    'NZ':'🇳🇿','WI':'🌴','THA':'🇹🇭','JSY':'🇯🇪','UGN':'🇺🇬','CAN':'🇨🇦',
+    'ITA':'🇮🇹','BAN':'🇧🇩','SL':'🇱🇰','AFG':'🇦🇫','ZIM':'🇿🇼','IRE':'🇮🇪',
+    'NED':'🇳🇱','SCO':'🏴󠁧󠁢󠁳󠁣󠁴󠁿','UAE':'🇦🇪','OMA':'🇴🇲','HKG':'🇭🇰','MYS':'🇲🇾',
+    'SIN':'🇸🇬','NAM':'🇳🇦','KEN':'🇰🇪','USA':'🇺🇸','RSA':'🇿🇦','WIW':'🌴',
+    'PAKW':'🇵🇰','INDW':'🇮🇳','AUSW':'🇦🇺','ENGW':'🏴󠁧󠁢󠁥󠁮󠁧󠁿'
+  };
+  for (let k in m) {
+    if (t && t.includes(k)) return m[k];
+  }
   return '🏏';
 }
-// Example state for the active over (Over 20, 2 legal balls bowled so far)
-const currentOverBalls = ["1", "0"]; // 2 balls = .2 overs
 
-// Bowler figures derived from their total legal balls bowled (e.g., 2 balls = 0.2 overs)
-function formatBowlerStats(runsConceded, bowlerLegalBalls) {
-  const overs = `${Math.floor(bowlerLegalBalls / 6)}.${bowlerLegalBalls % 6}`;
-  const economy =
-    bowlerLegalBalls > 0
-      ? (runsConceded / (bowlerLegalBalls / 6)).toFixed(2)
-      : "0.00";
-
-  return { overs, economy };
-}
-// For 1 run in 2 balls: overs = "0.2", economy = "3.00"
-
-// ===== NEW ADDED - FAST DIRECT ESPN + BACKUP + DEBUG =====
 async function loadRealScores() {
   const matchesEl = document.getElementById('matches');
   const debugEl = document.getElementById('debug');
   const lastUpdateEl = document.getElementById('lastUpdate');
 
-  if (matchesEl) {
+  if (matchesEl && allMatches.length === 0) {
     matchesEl.innerHTML = '<div style="text-align:center;padding:30px">Loading Live Scores...</div>';
   }
   if (debugEl) debugEl.innerText = 'Trying Live...';
@@ -139,7 +131,7 @@ async function loadRealScores() {
   try {
     // TRY 1 - ESPN Direct
     try {
-      const res = await fetch('https://site.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100&_=' + Date.now());
+      const res = await fetch('https://espn.com' + Date.now());
       const data = await res.json();
       const list = parseESPN(data);
       if (list.length > 0) {
@@ -165,7 +157,7 @@ async function loadRealScores() {
       if (debugEl) debugEl.innerText = 'Source 2 Failed: ' + err2.message;
     }
 
-    // TRY 3 - Fallback Demo (runs if both APIs fail or return 0 matches)
+    // TRY 3 - Fallback Demo
     if (lastUpdateEl) {
       lastUpdateEl.innerText = 'Source: Demo (ESPN Busy) • Updated: ' + new Date().toLocaleTimeString();
     }
@@ -174,58 +166,73 @@ async function loadRealScores() {
     isLoaded = true;
 
   } finally {
-    // Runs every time (even after 'return' in TRY 1 or TRY 2)
     if (!isLoaded) {
       showDemo();
     }
     const statusMsg = document.getElementById('lastUpdate') || document.getElementById('debug');
-if (statusMsg && statusMsg.innerText.includes('Loading')) {
-  statusMsg.innerText = 'Showing Demo Scores';
-}
-    // Clear the stuck "Loading all countries..." message if that element exists
+    if (statusMsg && statusMsg.innerText.includes('Loading')) {
+      statusMsg.innerText = 'Showing Demo Scores';
+    }
     const loadingText = Array.from(document.querySelectorAll('div, p, span'))
       .find(el => el.textContent.trim() === 'Loading all countries...');
     if (loadingText) loadingText.remove();
-
-    console.log('loadRealScores finished - Loading cleared');
   }
 }
 
-function parseESPN(data){
-  let list=[];
-  if(!data.events) return list;
-  data.events.forEach(ev=>{
-    let comp = ev.competitions && ev.competitions[0]; if(!comp) return;
+function parseESPN(data) {
+  let list = [];
+  if (!data.events) return list;
+  data.events.forEach(ev => {
+    let comp = ev.competitions && ev.competitions[0];
+    if (!comp) return;
     let cs = comp.competitors || [];
-    let home = cs.find(c=>c.homeAway==='home')||cs[0];
-    let away = cs.find(c=>c.homeAway==='away')||cs[1];
-    if(!home||!away) return;
+    let home = cs.find(c => c.homeAway === 'home') || cs[0];
+    let away = cs.find(c => c.homeAway === 'away') || cs[1];
+    if (!home || !away) return;
     let t1 = home.team.shortDisplayName || home.team.displayName;
     let t2 = away.team.shortDisplayName || away.team.displayName;
     let s1 = home.score || 'Yet To Bat';
     let s2 = away.score || 'Yet To Bat';
     let state = ev.status && ev.status.type ? ev.status.type.state : 'pre';
-    let type = state==='in' ? 'live' : (state==='post' ? 'result' : 'upcoming');
+    let type = state === 'in' ? 'live' : (state === 'post' ? 'result' : 'upcoming');
     let need = ev.status ? (ev.status.type.detail || ev.status.type.shortDetail || '') : '';
-    list.push({id:ev.id,type:type,series:ev.league?ev.league.name:'Live Cricket',matchInfo:(ev.name||'')+', '+(comp.venue?comp.venue.fullName:''),t1:t1,t2:t2,s1:s1,s2:s2,need:need,startTime:ev.date||null,venue:comp.venue?comp.venue.fullName:''});
+    list.push({
+      id: ev.id,
+      type: type,
+      series: ev.league ? ev.league.name : 'Live Cricket',
+      matchInfo: (ev.name || '') + ', ' + (comp.venue ? comp.venue.fullName : ''),
+      t1: t1,
+      t2: t2,
+      s1: s1,
+      s2: s2,
+      need: need,
+      startTime: ev.date || null,
+      venue: comp.venue ? comp.venue.fullName : ''
+    });
   });
   return list;
 }
-function successLoad(list, source){
-  allMatches=list;
-  document.getElementById('lastUpdate').innerText='Source: '+source+' • Live ('+list.filter(x=>x.type=='live').length+') • Updated: '+new Date().toLocaleTimeString();
-  document.getElementById('debug').innerText='✅ SUCCESS! Real Data - Score will change every 15 sec';
-  let live=list.find(x=>x.type=='live');
-  if(live){
-    document.getElementById('heroTeams').innerText=live.t1+' vs '+live.t2;
-    document.getElementById('heroSeries').innerText=live.series;
-    document.getElementById('heroScore').innerText=live.t1+' '+live.s1;
-    document.getElementById('heroNeed').innerText=live.need;
+
+function successLoad(list, source) {
+  allMatches = list;
+  const lastUpdateEl = document.getElementById('lastUpdate');
+  const debugEl = document.getElementById('debug');
+  if (lastUpdateEl) {
+    lastUpdateEl.innerText = 'Source: ' + source + ' • Live (' + list.filter(x => x.type == 'live').length + ') • Updated: ' + new Date().toLocaleTimeString();
+  }
+  if (debugEl) {
+    debugEl.innerText = '✅ SUCCESS! Real Data - Score will change every 15 sec';
+  }
+  let live = list.find(x => x.type == 'live');
+  if (live) {
+    if (document.getElementById('heroTeams')) document.getElementById('heroTeams').innerText = live.t1 + ' vs ' + live.t2;
+    if (document.getElementById('heroSeries')) document.getElementById('heroSeries').innerText = live.series;
+    if (document.getElementById('heroScore')) document.getElementById('heroScore').innerText = live.t1 + ' ' + live.s1;
+    if (document.getElementById('heroNeed')) document.getElementById('heroNeed').innerText = live.need;
   }
   renderHome(currentFilter);
   renderChips();
 }
-// ===== END NEW ADDED =====
 
 function showDemo() {
   allMatches = [
@@ -234,14 +241,14 @@ function showDemo() {
       type: 'live',
       series: 'New Zealand tour of Australia 2026-27',
       matchInfo: '1st Test, Day 1, Optus Stadium, Perth',
-      t1: 'AUS', // team1 kadu - t1 ani pettu!
-      t2: 'NZ',  // team2 kadu - t2 ani pettu!
-      s1: '60-2 (19.2)', // score kadu - s1 ani pettu!
+      t1: 'AUS',
+      t2: 'NZ',
+      s1: '60-2 (19.2)',
       s2: 'Yet To Bat',
-      need: 'Day 1: S1 - DEMO',
+      need: 'Day 1: S1 • CRR: 3.10',
       startTime: null,
       venue: 'Perth',
-      crr: '3.10' // Nee kotha field - Ikkada pettukovachu!
+      crr: '3.10'
     },
     {
       id: 'can-ita-1',
@@ -257,111 +264,149 @@ function showDemo() {
       venue: 'Kirtipur'
     }
   ];
-  renderHome(currentFilter || 'live'); // Live (2) tab immediate ga update avuthundi
+  renderHome(currentFilter || 'live');
   renderChips();
 }
-function renderChips(){
-  let seriesList=['All',...new Set(allMatches.map(m=>m.series))];
-  let html='';
-  seriesList.slice(0,8).forEach(s=>{
-    let short=s.length>18?s.substring(0,18)+'...':s;
-    html+='<div class="chip '+(selectedSeries===s?'active':'')+'" onclick="filterSeries(\''+s.replace(/'/g,"")+'\',this)">'+(s==='All'?'🌍 All':short)+'</div>';
+
+function renderChips() {
+  const chipsEl = document.getElementById('seriesChips');
+  if (!chipsEl) return;
+  let seriesList = ['All', ...new Set(allMatches.map(m => m.series))];
+  let html = '';
+  seriesList.slice(0, 8).forEach(s => {
+    let short = s.length > 18 ? s.substring(0, 18) + '...' : s;
+    html += '<div class="chip ' + (selectedSeries === s ? 'active' : '') + '" onclick="filterSeries(\'' + s.replace(/'/g, "") + '\',this)">' + (s === 'All' ? '🌍 All' : short) + '</div>';
   });
-  document.getElementById('seriesChips').innerHTML=html;
+  chipsEl.innerHTML = html;
 }
-function filterSeries(s,el){
-  selectedSeries=s;
-  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
-  if(el) el.classList.add('active');
+
+function filterSeries(s, el) {
+  selectedSeries = s;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  if (el) el.classList.add('active');
   renderHome(currentFilter);
 }
-function doSearch(q){
-  q=q.toLowerCase();
-  if(!q){ renderHome(currentFilter); return; }
-  let filtered=allMatches.filter(m=> (m.t1+m.t2+m.series).toLowerCase().includes(q));
-  let old=allMatches;
-  allMatches=filtered;
+
+function doSearch(q) {
+  q = q.toLowerCase();
+  if (!q) { renderHome(currentFilter); return; }
+  let filtered = allMatches.filter(m => (m.t1 + m.t2 + m.series).toLowerCase().includes(q));
+  let old = allMatches;
+  allMatches = filtered;
   renderHome(currentFilter);
-  allMatches=old;
+  allMatches = old;
 }
+
 function renderHome(f = 'live') {
   currentFilter = f;
 
-  // Safely check both m.type and m.status (case-insensitive)
   const getType = (m) => (m.type || m.status || '').toLowerCase();
-
   const liveCount = allMatches.filter((m) => getType(m) === 'live').length;
   const upcomingCount = allMatches.filter((m) => getType(m) === 'upcoming').length;
-  const resultCount = allMatches.filter(
-    (m) => getType(m) === 'result' || getType(m) === 'finished'
-  ).length;
+  const resultCount = allMatches.filter((m) => getType(m) === 'result' || getType(m) === 'finished').length;
 
   const tabs = document.querySelectorAll('.tabs button');
   if (tabs[0]) tabs[0].innerText = `Live (${liveCount})`;
   if (tabs[2]) tabs[2].innerText = `Upcoming (${upcomingCount})`;
   if (tabs[3]) tabs[3].innerText = `Finished (${resultCount})`;
 
-  // ... keep the rest of your renderHome code below
-}
+  let filtered = allMatches.filter((m) => {
+    if (f === 'result') return getType(m) === 'result' || getType(m) === 'finished';
+    return getType(m) === f;
+  });
 
-  if(selectedSeries!=='All') filtered=filtered.filter(m=>m.series===selectedSeries);
-  if(f=='live' && filtered.length==0){
-    document.getElementById('matches').innerHTML='<div style="text-align:center;padding:30px"><h3>No Live Matches Right Now</h3><p style="color:#888;margin:8px">Check Upcoming / Finished</p></div>';
-    let up=allMatches.filter(m=>m.type=='upcoming').slice(0,3);
-    if(up.length>0){
-      let html='<div style="padding:0 10px"><h3 style="padding:10px">🔜 Upcoming</h3>';
-      up.forEach(m=>{ html+='<div class="series"><div class="series-title">🏆 '+m.series+'</div><div class="match"><div class="match-top"><span>'+m.matchInfo+'</span><span>🔔</span></div><div class="team"><div class="team-left"><span class="flag">'+getFlag(m.t1)+'</span>'+m.t1+'</div><span class="score">'+m.s1+'</span></div><div class="team"><div class="team-left"><span class="flag">'+getFlag(m.t2)+'</span>'+m.t2+'</div><span class="score">'+m.s2+'</span></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="need">'+m.need+'</span>'+(m.startTime?'<span class="upcoming-right"><span style="font-size:11px;color:#888">Starting in:</span><br><b class="count countdown" data-start="'+m.startTime+'">--:--</b></span>':'')+'</div></div></div>'; });
-      html+='</div>';
-      document.getElementById('matches').innerHTML+=html;
-    }
-    updateCountdowns(); return;
+  if (selectedSeries !== 'All') {
+    filtered = filtered.filter(m => m.series === selectedSeries);
   }
-  let seriesMap={}; filtered.forEach(m=>{if(!seriesMap[m.series])seriesMap[m.series]=[];seriesMap[m.series].push(m);});
-  let html='';
-  Object.keys(seriesMap).forEach(series=>{
-    html+='<div class="series"><div class="series-title">🏆 '+series+'</div>';
-    seriesMap[series].forEach(m=>{
-      html+='<div class="match" onclick="openLiveDetail(\''+m.id+'\')"><div class="match-top"><span>'+m.matchInfo+'</span><span>🔔</span></div><div class="team"><div class="team-left"><span class="flag">'+getFlag(m.t1)+'</span>'+m.t1+'</div><span class="score">'+m.s1+'</span></div><div class="team"><div class="team-left"><span class="flag">'+getFlag(m.t2)+'</span>'+m.t2+'</div><span class="score">'+m.s2+'</span></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="need">'+m.need+'</span>';
-      if(m.type=='upcoming' && m.startTime){ html+='<span class="upcoming-right"><span style="font-size:11px;color:#888">Starting in:</span><br><b class="count countdown" data-start="'+m.startTime+'">--:--</b></span>'; }
-      else if(m.type=='upcoming'){ html+='<span class="upcoming-right"><span style="font-size:11px;color:#888">Today</span><br><b class="count">08:00 PM</b></span>'; }
-      if(m.type=='live'){ html+='<span class="live-dot">• Live</span>'; }
-      html+='</div></div>';
-    });
-    html+='</div>';
+
+  const matchesEl = document.getElementById('matches');
+  if (!matchesEl) return;
+
+  if (f === 'live' && filtered.length === 0) {
+    matchesEl.innerHTML = '<div style="text-align:center;padding:30px"><h3>No Live Matches Right Now</h3><p style="color:#888;margin:8px">Check Upcoming / Finished</p></div>';
+    let up = allMatches.filter(m => getType(m) === 'upcoming').slice(0, 3);
+    if (up.length > 0) {
+      let html = '<div style="padding:0 10px"><h3 style="padding:10px">🔜 Upcoming</h3>';
+      up.forEach(m => {
+        html += '<div class="series"><div class="series-title">🏆 ' + m.series + '</div><div class="match"><div class="match-top"><span>' + m.matchInfo + '</span><span>🔔</span></div><div class="team"><div class="team-left"><span class="flag">' + getFlag(m.t1) + '</span>' + m.t1 + '</div><span class="score">' + m.s1 + '</span></div><div class="team"><div class="team-left"><span class="flag">' + getFlag(m.t2) + '</span>' + m.t2 + '</div><span class="score">' + m.s2 + '</span></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="need">' + m.need + '</span>' + (m.startTime ? '<span class="upcoming-right"><span style="font-size:11px;color:#888">Starting in:</span><br><b class="count countdown" data-start="' + m.startTime + '">--:--</b></span>' : '') + '</div></div></div>';
+      });
+      html += '</div>';
+      matchesEl.innerHTML += html;
+    }
+    updateCountdowns();
+    return;
+  }
+
+  let seriesMap = {};
+  filtered.forEach(m => {
+    if (!seriesMap[m.series]) seriesMap[m.series] = [];
+    seriesMap[m.series].push(m);
   });
-  document.getElementById('matches').innerHTML=html||'<div style="text-align:center;padding:30px"><h3>No Matches</h3></div>';
-  updateCountdowns();
+
+  let html = '';
+  Object.keys(seriesMap).forEach(series => {
+    html += '<div class="series"><div class="series-title">🏆 ' + series + '</div>';
+    seriesMap[series].forEach(m => {
+html += '' + m.matchInfo + '🔔' + getFlag(m.t1) + '' + m.t1 + '' + m.s1 + '' + getFlag(m.t2) + '' + m.t2 + '' + m.s2 + '' + m.need + '';
+if (getType(m) === 'upcoming' && m.startTime) {
+html += 'Starting in:
+--:--';
+} else if (getType(m) === 'upcoming') {
+html += 'Today
+08:00 PM';
 }
-function openLiveDetail(id){
-  let m=allMatches.find(x=>x.id==id)||allMatches[0];
-  if(!m) return;
-  document.getElementById('detailTeam').innerText=m.t1;
-  document.getElementById('detailScore').innerHTML=m.s1;
-  document.getElementById('detailNeed').innerText=m.need;
-  document.getElementById('winTeam1').innerText=m.t1;
-  document.getElementById('winTeam2').innerText=m.t2;
-  show('liveDetailScreen');
+if (getType(m) === 'live') {
+html += '• Live';
 }
-function filterHome(t,btn){document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderHome(t);}
-function show(id){['homeScreen','liveDetailScreen'].forEach(s=>document.getElementById(s).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');window.scrollTo(0,0);}
-function updateCountdowns(){
-  document.querySelectorAll('.countdown').forEach(el=>{
-    let start=new Date(el.getAttribute('data-start')).getTime();
-    let now=new Date().getTime();
-    let diff=start-now;
-    if(diff<=0){ el.innerText='Starting Now!'; return; }
-    let days=Math.floor(diff/(1000*60*60*24));
-    let hours=Math.floor((diff%(1000*60*60*24))/(1000*60*60));
-    let mins=Math.floor((diff%(1000*60*60))/(1000*60));
-    let secs=Math.floor((diff%(1000*60))/1000);
-    if(days>0) el.innerText=days+'d : '+hours+'h : '+mins+'m';
-    else if(hours>0) el.innerText=hours+'h : '+mins+'m : '+secs+'s';
-    else el.innerText=mins+'m : '+secs+'s';
-  });
+html += '';
+});
+html += '';
+});
+matchesEl.innerHTML = html || 'No Matches';
+updateCountdowns();
 }
-setInterval(updateCountdowns,1000);
+function openLiveDetail(id) {
+let m = allMatches.find(x => x.id == id) || allMatches[0];
+if (!m) return;
+if (document.getElementById('detailTeam')) document.getElementById('detailTeam').innerText = m.t1;
+if (document.getElementById('detailScore')) document.getElementById('detailScore').innerHTML = m.s1;
+if (document.getElementById('detailNeed')) document.getElementById('detailNeed').innerText = m.need;
+if (document.getElementById('winTeam1')) document.getElementById('winTeam1').innerText = m.t1;
+if (document.getElementById('winTeam2')) document.getElementById('winTeam2').innerText = m.t2;
+show('liveDetailScreen');
+}
+function filterHome(t, btn) {
+document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+if (btn) btn.classList.add('active');
+renderHome(t);
+}
+function show(id) {
+['homeScreen', 'liveDetailScreen'].forEach(s => {
+const el = document.getElementById(s);
+if (el) el.classList.add('hidden');
+});
+const target = document.getElementById(id);
+if (target) target.classList.remove('hidden');
+window.scrollTo(0, 0);
+}
+function updateCountdowns() {
+document.querySelectorAll('.countdown').forEach(el => {
+let start = new Date(el.getAttribute('data-start')).getTime();
+let now = new Date().getTime();
+let diff = start - now;
+if (diff <= 0) { el.innerText = 'Starting Now!'; return; }
+let days = Math.floor(diff / (1000 * 60 * 60 * 24));
+let hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+let mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+let secs = Math.floor((diff % (1000 * 60)) / 1000);
+if (days > 0) el.innerText = days + 'd : ' + hours + 'h : ' + mins + 'm';
+else if (hours > 0) el.innerText = hours + 'h : ' + mins + 'm : ' + secs + 's';
+else el.innerText = mins + 'm : ' + secs + 's';
+});
+}
+setInterval(updateCountdowns, 1000);
 loadRealScores();
-setInterval(loadRealScores,15000);
+setInterval(loadRealScores, 15000);
 </script>
 </body>
 </html>
