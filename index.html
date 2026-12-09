@@ -106,26 +106,55 @@ function formatBowlerStats(runsConceded, bowlerLegalBalls){
   const economy = bowlerLegalBalls > 0 ? (runsConceded / (bowlerLegalBalls / 6)).toFixed(2) : "0.00";
   return { overs: overs, economy: economy };
 }
+const CRICAPI_KEY = '7a8607d0-485b-4d9f-98c6-130d3e3b078e';
+
 async function loadRealScores(){
   const matchesEl = document.getElementById('matches');
   const debugEl = document.getElementById('debug');
   const lastUpdateEl = document.getElementById('lastUpdate');
   if(matchesEl && allMatches.length === 0){ matchesEl.innerHTML = '<div style="text-align:center;padding:30px">Loading Live Scores...</div>'; }
-  if(debugEl) debugEl.innerText = 'Trying Live...';
+  if(debugEl) debugEl.innerText = 'Trying CricAPI...';
   let isLoaded = false;
   try{
+    // TRY 1 - CricAPI - REAL LIVE - INDIA LO WORK AVUTHUNDI!
     try{
-      const res = await fetch('https://site.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100&_=' + Date.now());
+      const res = await fetch('https://api.cricapi.com/v1/currentMatches?apikey=' + CRICAPI_KEY + '&offset=0');
       const data = await res.json();
-      const list = parseESPN(data);
-      if(list.length > 0){ successLoad(list, 'ESPN Live'); isLoaded = true; return; }
-    }catch(err){ if(debugEl) debugEl.innerText = 'Source 1 Failed: ' + err.message; }
+      if(debugEl) debugEl.innerText = 'CricAPI Status: ' + data.status;
+      let list = [];
+      if(data.data){
+        data.data.forEach(function(m){
+          let t1 = m.teamInfo && m.teamInfo[0] ? m.teamInfo[0].shortname : 'T1';
+          let t2 = m.teamInfo && m.teamInfo[1] ? m.teamInfo[1].shortname : 'T2';
+          let s1 = m.score && m.score[0] ? m.score[0].r + '-' + m.score[0].w + ' (' + m.score[0].o + ')' : 'Yet To Bat';
+          let s2 = m.score && m.score[1] ? m.score[1].r + '-' + m.score[1].w + ' (' + m.score[1].o + ')' : 'Yet To Bat';
+          let type = 'upcoming';
+          if(m.matchStarted && !m.matchEnded) type = 'live';
+          else if(m.matchEnded) type = 'result';
+          list.push({ id: m.id, type: type, series: m.series || 'Live Cricket', matchInfo: (m.name || '') + (m.venue ? ', ' + m.venue : ''), t1: t1, t2: t2, s1: s1, s2: s2, need: m.status || '', startTime: m.dateTimeGMT || null, venue: m.venue || '' });
+        });
+      }
+      // Live matches ni first lo pettu
+      list.sort(function(a,b){ if(a.type === 'live' && b.type !== 'live') return -1; if(a.type !== 'live' && b.type === 'live') return 1; return 0; });
+      if(list.length > 0){ successLoad(list, 'CricAPI Real'); isLoaded = true; return; }
+    }catch(err){ if(debugEl) debugEl.innerText = 'CricAPI Failed: ' + err.message; }
+
+    // TRY 2 - ESPN Direct Backup
     try{
-      const res2 = await fetch('/api/scores?_=' + Date.now());
+      const res2 = await fetch('https://site.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100&_=' + Date.now());
       const data2 = await res2.json();
       const list2 = parseESPN(data2);
-      if(list2.length > 0){ successLoad(list2, 'Vercel API'); isLoaded = true; return; }
-    }catch(err2){ if(debugEl) debugEl.innerText = 'Source 2 Failed: ' + err2.message; }
+      if(list2.length > 0){ successLoad(list2, 'ESPN Backup'); isLoaded = true; return; }
+    }catch(err2){ if(debugEl) debugEl.innerText = 'ESPN Failed: ' + err2.message; }
+
+    // TRY 3 - Vercel API Backup
+    try{
+      const res3 = await fetch('/api/scores?_=' + Date.now());
+      const data3 = await res3.json();
+      const list3 = parseESPN(data3);
+      if(list3.length > 0){ successLoad(list3, 'Vercel API'); isLoaded = true; return; }
+    }catch(err3){}
+
     if(lastUpdateEl){ lastUpdateEl.innerText = 'Source: Demo • Updated: ' + new Date().toLocaleTimeString(); }
     if(debugEl) debugEl.innerText = 'ALL FAILED - Showing DEMO';
     showDemo();
