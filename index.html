@@ -123,7 +123,7 @@ async function loadRealScores(){
   // TRY 2 - BACKUP VIA ALLORIGINS
   try{
     document.getElementById('debug').innerText='Trying Backup...';
-    let res2 = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://site.web.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100'));
+    let res2 = await fetch('/api/scores?_=' + Date.now());
     let data2 = await res2.json();
     let list2 = parseESPN(data2);
     if(list2.length>0){ successLoad(list2,'ESPN Backup'); return; }
