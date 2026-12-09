@@ -107,28 +107,48 @@ function getFlag(t){
   return '🏏';
 }
 async function loadRealScores(){
-  document.getElementById('matches').innerHTML='<div style="text-align:center;padding:30px">Loading All Countries...</div>';
-  let espnUrl='https://hs-consumer-api.espncricinfo.com/v1/pages/matches/current?lang=en';
-  let proxies=['https://corsproxy.io/?url=','https://api.allorigins.win/raw?url=','https://api.codetabs.com/v1/proxy?quest='];
+  document.getElementById('matches').innerHTML='<div style="text-align:center;padding:30px">Loading Live Scores...</div>';
   try{
-    let promises=proxies.map(p=>fetch(p+encodeURIComponent(espnUrl)).then(r=>r.json()).catch(()=>null));
-    let data=await Promise.race(promises);
-    if(!data || !data.content) data=await Promise.any(promises);
-    let list=[];
-    if(data && data.content && data.content.matches){
-      data.content.matches.forEach(m=>{
-        let t1=m.teams&&m.teams[0]?m.teams[0].team.shortName:'Team 1';
-        let t2=m.teams&&m.teams[1]?m.teams[1].team.shortName:'Team 2';
-        let s1=m.teams&&m.teams[0]&&m.teams[0].score?m.teams[0].score:'Yet To Bat';
-        let s2=m.teams&&m.teams[1]&&m.teams[1].score?m.teams[1].score:'Yet To Bat';
-        list.push({id:'espn-'+(m.objectId||Math.random()),type:m.state==='live'?'live':(m.state==='result'?'result':'upcoming'),series:m.series?m.series.longName:'Live Cricket',matchInfo:(m.matchNumber||m.format||'')+', '+(m.ground?m.ground.longName:''),t1:t1,t2:t2,s1:s1,s2:s2,need:m.statusText||m.status||'',startTime:m.startDateTime||null,venue:m.ground?m.ground.smallName:''});
+    // DIRECT ESPN SITE API - NO PROXY, NO CORS BLOCK, FAST!
+    let res = await fetch('https://site.web.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100');
+    let data = await res.json();
+    let list = [];
+    if(data.events){
+      data.events.forEach(ev=>{
+        let comp = ev.competitions && ev.competitions[0];
+        if(!comp) return;
+        let competitors = comp.competitors || [];
+        let home = competitors.find(c=>c.homeAway==='home') || competitors[0];
+        let away = competitors.find(c=>c.homeAway==='away') || competitors[1];
+        if(!home || !away) return;
+        let t1 = home.team.shortDisplayName || home.team.displayName;
+        let t2 = away.team.shortDisplayName || away.team.displayName;
+        let s1 = home.score || 'Yet To Bat';
+        let s2 = away.score || 'Yet To Bat';
+        // Score format: ESPN gives "60/2 (19.2)" - direct ga pettu
+        let state = ev.status && ev.status.type ? ev.status.type.state : 'pre';
+        let type = state==='in' ? 'live' : (state==='post' ? 'result' : 'upcoming');
+        let need = ev.status ? (ev.status.type.detail || ev.status.type.shortDetail || '') : '';
+        if(type==='live' && comp.details){
+          // Live lo last event - Day 1: S1 lanti
+          need = need || 'Live';
+        }
+        list.push({
+          id: ev.id,
+          type: type,
+          series: ev.league ? ev.league.name : 'Live Cricket',
+          matchInfo: (ev.name || '') + ', ' + (comp.venue ? comp.venue.fullName : ''),
+          t1: t1, t2: t2, s1: s1, s2: s2,
+          need: need,
+          startTime: ev.date || null,
+          venue: comp.venue ? comp.venue.fullName : ''
+        });
       });
     }
     if(list.length>0){
-      allMatches=list;
-      document.getElementById('lastUpdate').innerText='Source: ESPN (All Countries) • Live ('+list.filter(x=>x.type=='live').length+') • Updated: '+new Date().toLocaleTimeString();
-      // Hero update - first live match
-      let live=list.find(x=>x.type=='live');
+      allMatches = list;
+      document.getElementById('lastUpdate').innerText = 'Source: ESPN Direct (Fast) • Live ('+list.filter(x=>x.type=='live').length+') • Updated: '+new Date().toLocaleTimeString();
+      let live = list.find(x=>x.type=='live');
       if(live){
         document.getElementById('heroTeams').innerText=live.t1+' vs '+live.t2;
         document.getElementById('heroSeries').innerText=live.series;
@@ -139,7 +159,9 @@ async function loadRealScores(){
       renderChips();
       return;
     }
-  }catch(e){ console.log(e); }
+  }catch(e){ console.log("ESPN Direct failed", e); }
+  // If Direct fails, show Demo but with message
+  document.getElementById('lastUpdate').innerText = 'Source: Demo (ESPN Busy) • Updated: '+new Date().toLocaleTimeString();
   showDemo();
 }
 function showDemo(){
