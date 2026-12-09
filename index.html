@@ -11,7 +11,7 @@ header{background:#fff;padding:10px 14px;display:flex;align-items:center;justify
 .logo{font-size:22px;font-weight:900;display:flex;align-items:center;gap:6px}.logo span{color:#ff2d55}
 .search{background:#f2f2f2;border-radius:20px;padding:7px 14px;font-size:13px;color:#666;display:flex;gap:6px;align-items:center}
 .search input{border:none;background:none;outline:none;font-size:13px;width:90px}
-.hero{background:linear-gradient(135deg,#0a1f44,#1a3a6b);color:#fff;margin:10px;border-radius:16px;padding:16px;position:relative;overflow:hidden}
+.hero{background:linear-gradient(135deg,#0a1f44,#1a3a6b);color:#fff;margin:10px;border-radius:16px;padding:16px}
 .hero-top{display:flex;justify-content:space-between;font-size:12px;color:#ffd700}
 .hero-mid{display:flex;justify-content:space-between;align-items:center;margin:14px 0}
 .hero-mid h2{font-size:22px}.hero-mid p{font-size:12px;color:#ccc}
@@ -29,8 +29,7 @@ header{background:#fff;padding:10px 14px;display:flex;align-items:center;justify
 .team{display:flex;justify-content:space-between;align-items:center;margin:7px 0}
 .team-left{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
 .flag{width:28px;height:28px;border-radius:50%;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:16px}
-.score{font-weight:800}
-.need{color:#b8860b;font-size:13px;font-weight:600}
+.score{font-weight:800}.need{color:#b8860b;font-size:13px;font-weight:600}
 .live-dot{color:#ff2d55;font-weight:800;font-size:13px}
 .upcoming-right{text-align:right}.count{color:#b8860b;font-weight:800;font-size:16px}
 .ad{background:#fff;margin:10px;border-radius:12px;overflow:hidden;border:1px solid #eee}
@@ -61,404 +60,274 @@ header{background:#fff;padding:10px 14px;display:flex;align-items:center;justify
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">🏏 CRIC<span>LIVE</span></div>
-  <div class="search">🔍 <input placeholder="Search" id="searchBox" oninput="doSearch(this.value)"> <b>S</b></div>
-</header>
-
+<header><div class="logo">🏏 CRIC<span>LIVE</span></div><div class="search">🔍 <input placeholder="Search" id="searchBox" oninput="doSearch(this.value)"> <b>S</b></div></header>
 <div id="homeScreen">
-  <div class="hero" id="heroBox">
-    <div class="hero-top"><span>1st TEST</span><span>OPTUS STADIUM, PERTH</span></div>
-    <div class="hero-mid">
-      <div>
-        <h2 id="heroTeams">AUS vs NZ</h2>
-        <p id="heroSeries">New Zealand tour of Australia 2026-27</p>
-        <p style="color:#ff2d55;font-weight:700;margin-top:6px">● LIVE</p>
-      </div>
-      <div class="hero-btn" onclick="openLiveDetail(allMatches[0]?.id)">Live Score ›</div>
-    </div>
-    <div style="font-size:13px"><b id="heroScore">AUS 60-2 (19.2)</b> • <span id="heroNeed">Day 1: S1 • CRR: 3.10</span></div>
-  </div>
-
-  <div class="chips" id="seriesChips"></div>
-
-  <div class="tabs">
-    <button class="active" onclick="filterHome('live',this)">Live (0)</button>
-    <button onclick="filterHome('all',this)">For You</button>
-    <button onclick="filterHome('upcoming',this)">Upcoming (0)</button>
-    <button onclick="filterHome('result',this)">Finished (0)</button>
-  </div>
-
-  <div style="text-align:center">
-    <button onclick="loadRealScores()" style="background:#111;color:#fff;border:none;padding:9px 20px;border-radius:20px;font-weight:700;margin:8px;cursor:pointer">↻ Refresh Live Scores</button>
-    <div style="font-size:11px;color:#888" id="lastUpdate">Fetching live scores...</div>
-    <div id="debug" style="font-size:11px;color:red;font-weight:700;padding:4px"></div>
-  </div>
-
-  <div id="matches"></div>
-
-  <div class="ad">
-    <div class="ad-top">Ad</div>
-    <div class="ad-body">
-      <div style="font-size:32px">🚗</div>
-      <div><b>MARUTI SUZUKI NEXA</b><p>A Greener Choice. A Powerful Drive.</p></div>
-    </div>
-  </div>
+<div class="hero"><div class="hero-top"><span>1st TEST</span><span>OPTUS STADIUM, PERTH</span></div><div class="hero-mid"><div><h2 id="heroTeams">AUS vs NZ</h2><p id="heroSeries">New Zealand tour of Australia 2026-27</p><p style="color:#ff2d55;font-weight:700;margin-top:6px">● LIVE</p></div><div class="hero-btn" onclick="openLiveDetail(allMatches[0]?.id)">Live Score ›</div></div><div style="font-size:13px"><b id="heroScore">AUS 60-2 (19.2)</b> • <span id="heroNeed">Day 1: S1 • CRR: 3.10</span></div></div>
+<div class="chips" id="seriesChips"></div>
+<div class="tabs"><button class="active" onclick="filterHome('live',this)">Live (0)</button><button onclick="filterHome('all',this)">For You</button><button onclick="filterHome('upcoming',this)">Upcoming (0)</button><button onclick="filterHome('result',this)">Finished (0)</button></div>
+<div style="text-align:center"><button onclick="loadRealScores()" style="background:#111;color:#fff;border:none;padding:9px 20px;border-radius:20px;font-weight:700;margin:8px;cursor:pointer">↻ Refresh Live Scores</button><div style="font-size:11px;color:#888" id="lastUpdate">Fetching live scores...</div><div id="debug" style="font-size:11px;color:red;font-weight:700;padding:4px"></div></div>
+<div id="matches"></div>
+<div class="ad"><div class="ad-top">Ad</div><div class="ad-body"><div style="font-size:32px">🚗</div><div><b>MARUTI SUZUKI NEXA</b><p>A Greener Choice. A Powerful Drive.</p></div></div></div>
 </div>
-
 <div id="liveDetailScreen" class="hidden">
-  <div class="back" onclick="show('homeScreen')">← Back</div>
-  <div class="detail-tabs">
-    <button>Fantasy</button>
-    <button>Discussions</button>
-    <button>Commentary</button>
-    <button class="active">Live</button>
-    <button>Scorecard</button>
-  </div>
-  <div class="live-header">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <div>
-        <b style="font-size:18px" id="detailTeam">AUS</b> <span style="font-size:12px;color:#ccc">1st inn</span>
-        <div class="live-score" id="detailScore">60-2 <span style="font-size:16px;color:#ccc">19.2</span></div>
-      </div>
-      <div style="font-size:52px;font-weight:900;color:#ffd700" id="detailSix">0</div>
-    </div>
-    <div class="live-stats">
-      <span>CRR: <b style="color:#fff" id="detailCrr">3.10</b></span>
-      <span>Day 1: S1</span>
-      <span>Toss: AUS opt to bat</span>
-    </div>
-  </div>
-  <div style="text-align:center;color:#b8860b;font-weight:700;padding:8px" id="detailNeed">Day 1: S1</div>
-  <div class="over-scroll">
-    <span>0</span><span class="ball">0</span><span>= 0</span><b>Over 20</b><span class="ball">1</span><span class="ball">0</span><span>= 1</span><span style="color:#888">Overs ›</span>
-  </div>
-  <div class="win-wrap">
-    <div style="display:flex;justify-content:space-between"><span id="winTeam1">AUS</span><span>Win %</span><span id="winTeam2">NZ</span></div>
-    <div style="display:flex;justify-content:space-between;font-weight:800;font-size:18px"><span>58%</span><span>42%</span></div>
-    <div class="win-bar"><div style="width:58%"></div><div style="width:42%"></div></div>
-  </div>
-  <div class="batter-table">
-    <table>
-      <tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr>
-      <tr><td>Jack Clayton 🏏</td><td>9</td><td>30</td><td>2</td><td>0</td></tr>
-      <tr><td>Steve Smith</td><td>1</td><td>4</td><td>0</td><td>0</td></tr>
-    </table>
-    <div style="display:flex;justify-content:space-between;color:#888;font-size:13px;margin-top:10px">
-      <span>P'ship: 1 (13)</span><span>Last wkt: M Renshaw 25 (48)</span>
-    </div>
-  </div>
-  <div class="batter-table">
-    <table>
-      <tr><th>Bowler</th><th>W-R</th><th>Ov</th><th>Econ</th></tr>
-      <tr><td>William O'Rourke ●</td><td>0-1</td><td>0.2</td><td>3.00</td></tr>
-    </table>
-  </div>
-  <div class="ad">
-    <div class="ad-top">AD</div>
-    <div class="ad-body"><div><b>Your Ad Here - ₹500/month</b><p>Contact CRICLIVE to advertise</p></div></div>
-  </div>
+<div class="back" onclick="show('homeScreen')">← Back</div>
+<div class="detail-tabs"><button>Fantasy</button><button>Discussions</button><button>Commentary</button><button class="active">Live</button><button>Scorecard</button></div>
+<div class="live-header"><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:18px" id="detailTeam">AUS</b> <span style="font-size:12px;color:#ccc">1st inn</span><div class="live-score" id="detailScore">60-2 <span style="font-size:16px;color:#ccc">19.2</span></div></div><div style="font-size:52px;font-weight:900;color:#ffd700" id="detailSix">0</div></div><div class="live-stats"><span>CRR: <b style="color:#fff" id="detailCrr">3.10</b></span><span>Day 1: S1</span><span>Toss: AUS opt to bat</span></div></div>
+<div style="text-align:center;color:#b8860b;font-weight:700;padding:8px" id="detailNeed">Day 1: S1</div>
+<div class="over-scroll"><span>0</span><span class="ball">0</span><span>= 0</span><b>Over 20</b><span class="ball">1</span><span class="ball">0</span><span>= 1</span><span style="color:#888">Overs ›</span></div>
+<div class="win-wrap"><div style="display:flex;justify-content:space-between"><span id="winTeam1">AUS</span><span>Win %</span><span id="winTeam2">NZ</span></div><div style="display:flex;justify-content:space-between;font-weight:800;font-size:18px"><span>58%</span><span>42%</span></div><div class="win-bar"><div style="width:58%"></div><div style="width:42%"></div></div></div>
+<div class="batter-table"><table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr><tr><td>Jack Clayton 🏏</td><td>9</td><td>30</td><td>2</td><td>0</td></tr><tr><td>Steve Smith</td><td>1</td><td>4</td><td>0</td><td>0</td></tr></table><div style="display:flex;justify-content:space-between;color:#888;font-size:13px;margin-top:10px"><span>P'ship: 1 (13)</span><span>Last wkt: M Renshaw 25 (48)</span></div></div>
+<div class="batter-table"><table><tr><th>Bowler</th><th>W-R</th><th>Ov</th><th>Econ</th></tr><tr><td>William O'Rourke ●</td><td>0-1</td><td>0.2</td><td>3.00</td></tr></table></div>
+<div class="ad"><div class="ad-top">AD</div><div class="ad-body"><div><b>Your Ad Here - ₹500/month</b><p>Contact CRICLIVE to advertise</p></div></div></div>
 </div>
-
-<div class="bottom">
-  <div class="active" onclick="show('homeScreen')">🏠<br>Home</div>
-  <div>🏆<br>NZvsAUS</div>
-  <div onclick="show('homeScreen')">🏏<br>Matches</div>
-  <div>👥<br>Social</div>
-  <div>📰<br>Stories</div>
-</div>
-
+<div class="bottom"><div class="active" onclick="show('homeScreen')">🏠<br>Home</div><div>🏆<br>NZvsAUS</div><div onclick="show('homeScreen')">🏏<br>Matches</div><div>👥<br>Social</div><div>📰<br>Stories</div></div>
 <script>
+window.onerror = function(msg, url, line){ alert("JS Error on line " + line + ": " + msg); };
 let allMatches = [];
 let currentFilter = 'live';
 let selectedSeries = 'All';
+let currentOverBalls = ["1", "0"];
+function getFlag(t){
+  let m = {'IND':'🇮🇳','AUS':'🇦🇺','ENG':'🏴󐁧󐁢󐁥󐁮󐁧󐁿','PAK':'🇵🇰','NEP':'🇳🇵','BRN':'🇧🇭','NZ':'🇳🇿','WI':'🌴','THA':'🇹🇭','JSY':'🇯🇪','UGN':'🇺🇬','CAN':'🇨🇦','ITA':'🇮🇹','BAN':'🇧🇩','SL':'🇱🇰','AFG':'🇦🇫','ZIM':'🇿🇼','IRE':'🇮🇪','NED':'🇳🇱','SCO':'🏴󐁧󐁢󠁳󠁣󠁴󠁿','UAE':'🇦🇪','OMA':'🇴🇲','HKG':'🇭🇰','MYS':'🇲🇾','SIN':'🇸🇬','NAM':'🇳🇦','KEN':'🇰🇪','USA':'🇺🇸','RSA':'🇿🇦','WIW':'🌴','PAKW':'🇵🇰','INDW':'🇮🇳','AUSW':'🇦🇺','ENGW':'🏴󐁧󐁢󠁥󠁮󠁧󠁿'};
+  for(let k in m){ if(t && t.includes(k)) return m[k]; }
+  return '🏏';
+}
+function calculateMatchStats(totalRuns, totalLegalBalls){
+  const completedOvers = Math.floor(totalLegalBalls / 6);
+  const ballsInCurrentOver = totalLegalBalls % 6;
+  const formattedOvers = completedOvers + "." + ballsInCurrentOver;
+  const trueOvers = totalLegalBalls / 6;
+  const crr = trueOvers > 0 ? (totalRuns / trueOvers).toFixed(2) : "0.00";
+  const currentOverNumber = completedOvers + 1;
+  return { formattedOvers: formattedOvers, crr: crr, currentOverNumber: currentOverNumber, ballsInCurrentOver: ballsInCurrentOver };
+}
+function formatBowlerStats(runsConceded, bowlerLegalBalls){
+  const overs = Math.floor(bowlerLegalBalls / 6) + "." + (bowlerLegalBalls % 6);
+  const economy = bowlerLegalBalls > 0 ? (runsConceded / (bowlerLegalBalls / 6)).toFixed(2) : "0.00";
+  return { overs: overs, economy: economy };
+}
+const CRICAPI_KEY = '7a8607d0-485b-4d9f-98c6-130d3e3b078e';
 
-function getFlag(t) {
-  let m = {
-   'IND':'🇮🇳','AUS':'🇦🇺','ENG':'🏴󠁧󠁢󠁥󠁮󠁧󠁿','PAK':'🇵🇰','NEP':'🇳🇵','BRN':'🇧🇭',
-  'NZ':'🇳🇿','WI':'🌴','THA':'🇹🇭','JSY':'🇯🇪','UGN':'🇺🇬','CAN':'🇨🇦', 'ITA':'🇮🇹','BAN':'🇧🇩','SL':'🇱🇰','AFG':'🇦🇫','ZIM':'🇿🇼','IRE':'🇮🇪',
-'NED':'🇳🇱','SCO':'🏴󠁧󠁢󠁳󠁣󠁴󠁿','UAE':'🇦🇪','OMA':'🇴🇲','HKG':'🇭🇰','MYS':'🇲🇾',
-'SIN':'🇸🇬','NAM':'🇳🇦','KEN':'🇰🇪','USA':'🇺🇸','RSA':'🇿🇦','WIW':'🌴',
-'PAKW':'🇵🇰','INDW':'🇮🇳','AUSW':'🇦🇺','ENGW':'🏴󠁧󠁢󠁥󠁮󠁧󠁿'
-};
-for (let k in m) {
-if (t && t.includes(k)) return m[k];
-}
-return '🏏';
-}
-async function loadRealScores() {
-const matchesEl = document.getElementById('matches');
-const debugEl = document.getElementById('debug');
-const lastUpdateEl = document.getElementById('lastUpdate');
-if (matchesEl && allMatches.length === 0) {
-matchesEl.innerHTML = 'Loading Live Scores...';
-}
-if (debugEl) debugEl.innerText = 'Trying Live...';
-let isLoaded = false;
-try {
-// TRY 1 - ESPN Direct
-try {
-const res = await fetch('espn.com' + Date.now());
-const data = await res.json();
-const list = parseESPN(data);
-if (list.length > 0) {
-successLoad(list, 'ESPN Live');
-isLoaded = true;
-return;
-}
-} catch (err) {
-if (debugEl) debugEl.innerText = 'Source 1 Failed: ' + err.message;
-}
+async function loadRealScores(){
+  const matchesEl = document.getElementById('matches');
+  const debugEl = document.getElementById('debug');
+  const lastUpdateEl = document.getElementById('lastUpdate');
+  if(matchesEl && allMatches.length === 0){ matchesEl.innerHTML = '<div style="text-align:center;padding:30px">Loading Live Scores...</div>'; }
+  if(debugEl) debugEl.innerText = 'Trying CricAPI...';
+  let isLoaded = false;
+  try{
+    // TRY 1 - CricAPI - REAL LIVE - INDIA LO WORK AVUTHUNDI!
+    try{
+      const res = await fetch('https://api.cricapi.com/v1/currentMatches?apikey=' + CRICAPI_KEY + '&offset=0');
+      const data = await res.json();
+      if(debugEl) debugEl.innerText = 'CricAPI Status: ' + data.status;
+      let list = [];
+      if(data.data){
+        data.data.forEach(function(m){
+          let t1 = m.teamInfo && m.teamInfo[0] ? m.teamInfo[0].shortname : 'T1';
+          let t2 = m.teamInfo && m.teamInfo[1] ? m.teamInfo[1].shortname : 'T2';
+          let s1 = m.score && m.score[0] ? m.score[0].r + '-' + m.score[0].w + ' (' + m.score[0].o + ')' : 'Yet To Bat';
+          let s2 = m.score && m.score[1] ? m.score[1].r + '-' + m.score[1].w + ' (' + m.score[1].o + ')' : 'Yet To Bat';
+          let type = 'upcoming';
+          if(m.matchStarted && !m.matchEnded) type = 'live';
+          else if(m.matchEnded) type = 'result';
+          list.push({ id: m.id, type: type, series: m.series || 'Live Cricket', matchInfo: (m.name || '') + (m.venue ? ', ' + m.venue : ''), t1: t1, t2: t2, s1: s1, s2: s2, need: m.status || '', startTime: m.dateTimeGMT || null, venue: m.venue || '' });
+        });
+      }
+      // Live matches ni first lo pettu
+      list.sort(function(a,b){ if(a.type === 'live' && b.type !== 'live') return -1; if(a.type !== 'live' && b.type === 'live') return 1; return 0; });
+      if(list.length > 0){ successLoad(list, 'CricAPI Real'); isLoaded = true; return; }
+    }catch(err){ if(debugEl) debugEl.innerText = 'CricAPI Failed: ' + err.message; }
 
+    // TRY 2 - ESPN Direct Backup
+    try{
+      const res2 = await fetch('https://site.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100&_=' + Date.now());
+      const data2 = await res2.json();
+      const list2 = parseESPN(data2);
+      if(list2.length > 0){ successLoad(list2, 'ESPN Backup'); isLoaded = true; return; }
+    }catch(err2){ if(debugEl) debugEl.innerText = 'ESPN Failed: ' + err2.message; }
 
-// TRY 2 - Vercel API
-try {
-const res2 = await fetch('/api/scores?_=' + Date.now());
-const data2 = await res2.json();
-const list2 = parseESPN(data2);
-if (list2.length > 0) {
-successLoad(list2, 'Vercel API');
-isLoaded = true;
-return;
-}
-} catch (err2) {
-if (debugEl) debugEl.innerText = 'Source 2 Failed: ' + err2.message;
-}
-// TRY 3 - Fallback Demo
-if (lastUpdateEl) {
-lastUpdateEl.innerText = 'Source: Demo • Updated: ' + new Date().toLocaleTimeString();
-}
-if (debugEl) debugEl.innerText = '';
-showDemo();
-isLoaded = true;
-} finally {
-if (!isLoaded) {
-showDemo();
-}
-}
-}
-function parseESPN(data) {
-let list = [];
-if (!data.events) return list;
-data.events.forEach(ev => {
-let comp = ev.competitions && ev.competitions[0];
-if (!comp) return;
-let cs = comp.competitors || [];
-let home = cs.find(c => c.homeAway === 'home') || cs[0];
-let away = cs.find(c => c.homeAway === 'away') || cs[1];
-if (!home || !away) return;
-let t1 = home.team.shortDisplayName || home.team.displayName;
-let t2 = away.team.shortDisplayName || away.team.displayName;
-let s1 = home.score || 'Yet To Bat';
-let s2 = away.score || 'Yet To Bat';
-let state = ev.status && ev.status.type ? ev.status.type.state : 'pre';
-let type = state === 'in' ? 'live' : (state === 'post' ? 'result' : 'upcoming');
-let need = ev.status ? (ev.status.type.detail || ev.status.type.shortDetail || '') : '';
-list.push({
-id: ev.id,
-type: type,
-series: ev.league ? ev.league.name : 'Live Cricket',
-matchInfo: (ev.name || '') + (comp.venue ? ', ' + comp.venue.fullName : ''),
-t1: t1,
-t2: t2,
-s1: s1,
-s2: s2,
-need: need,
-startTime: ev.date || null,
-venue: comp.venue ? comp.venue.fullName : ''
-});
-});
-return list;
-}
-function successLoad(list, source) {
-allMatches = list;
-const lastUpdateEl = document.getElementById('lastUpdate');
-const debugEl = document.getElementById('debug');
-if (lastUpdateEl) {
-lastUpdateEl.innerText = 'Source: ' + source + ' • Live (' + list.filter(x => x.type == 'live').length + ') • Updated: ' + new Date().toLocaleTimeString();
-}
-if (debugEl) {
-debugEl.innerText = '';
-}
-let live = list.find(x => x.type == 'live') || list[0];
-if (live) {
-if (document.getElementById('heroTeams')) document.getElementById('heroTeams').innerText = live.t1 + ' vs ' + live.t2;
-if (document.getElementById('heroSeries')) document.getElementById('heroSeries').innerText = live.series;
-if (document.getElementById('heroScore')) document.getElementById('heroScore').innerText = live.t1 + ' ' + live.s1;
-if (document.getElementById('heroNeed')) document.getElementById('heroNeed').innerText = live.need;
-}
-renderHome(currentFilter);
-renderChips();
-}
-function showDemo() {
-allMatches = [
-{
-id: 'aus-nz-1',
-type: 'live',
-series: 'New Zealand tour of Australia 2026-27',
-matchInfo: '1st Test, Day 1, Optus Stadium, Perth',
-t1: 'AUS',
-t2: 'NZ',
-s1: '60-2 (19.2)',
-s2: 'Yet To Bat',
-need: 'Day 1: S1 • CRR: 3.10',
-startTime: null,
-venue: 'Perth'
-},
-{
-id: 'can-ita-1',
-type: 'live',
-series: "Men's Cricket World Cup Qualifier Playoff",
-matchInfo: '9th ODI, Kirtipur',
-t1: 'CAN',
-t2: 'ITA',
-s1: '32-1 (7.1)',
-s2: 'Yet To Bat',
-need: 'ITA opt to bowl - DEMO',
-startTime: null,
-venue: 'Kirtipur'
-}
-];
-renderHome(currentFilter || 'live');
-renderChips();
-}
-function renderChips() {
-const chipsEl = document.getElementById('seriesChips');
-if (!chipsEl) return;
-let seriesList = ['All', ...new Set(allMatches.map(m => m.series))];
-let html = '';
-seriesList.slice(0, 8).forEach(s => {
-let short = s.length > 18 ? s.substring(0, 18) + '...' : s;
-html += '<div class="chip ' + (selectedSeries === s ? 'active' : '') + '" onclick="filterSeries('' + s.replace(/'/g, "") + '',this)">' + (s === 'All' ? '🌍 All' : short) + '';
-});
-chipsEl.innerHTML = html;
-}
-function filterSeries(s, el) {
-selectedSeries = s;
-document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-if (el) el.classList.add('active');
-renderHome(currentFilter);
-}
-function doSearch(q) {
-q = q.toLowerCase();
-if (!q) { renderHome(currentFilter); return; }
-let filtered = allMatches.filter(m => (m.t1 + m.t2 + m.series).toLowerCase().includes(q));
-let old = allMatches;
-allMatches = filtered;
-renderHome(currentFilter);
-allMatches = old;
-}
-function renderHome(f = 'live') {
-currentFilter = f;
-const getType = (m) => (m.type || m.status || '').toLowerCase();
-const liveCount = allMatches.filter((m) => getType(m) === 'live').length;
-const upcomingCount = allMatches.filter((m) => getType(m) === 'upcoming').length;
-const resultCount = allMatches.filter((m) => getType(m) === 'result' || getType(m) === 'finished').length;
-const tabs = document.querySelectorAll('.tabs button');
-if (tabs[0]) tabs[0].innerText = Live (${liveCount});
-if (tabs[2]) tabs[2].innerText = Upcoming (${upcomingCount});
-if (tabs[3]) tabs[3].innerText = Finished (${resultCount});
-let filtered = allMatches.filter((m) => {
-if (f === 'all') return true;
-if (f === 'result') return getType(m) === 'result' || getType(m) === 'finished';
-return getType(m) === f;
-});
-if (selectedSeries !== 'All') {
-filtered = filtered.filter(m => m.series === selectedSeries);
-}
-const matchesEl = document.getElementById('matches');
-if (!matchesEl) return;
-if (f === 'live' && filtered.length === 0) {
-matchesEl.innerHTML = 'No Live Matches Right NowCheck Upcoming / Finished';
-let up = allMatches.filter(m => getType(m) === 'upcoming').slice(0, 3);
-if (up.length > 0) {
-let html = '🔜 Upcoming';
-up.forEach(m => {
-html += '🏆 ' + m.series + '' + m.matchInfo + '🔔' + getFlag(m.t1) + '' + m.t1 + '' + m.s1 + '' + getFlag(m.t2) + '' + m.t2 + '' + m.s2 + '' + m.need + '' + (m.startTime ? 'Starting in:
---:--' : '') + '';
-});
-html += '';
-matchesEl.innerHTML += html;
-}
-updateCountdowns();
-return;
-}
-let seriesMap = {};
-filtered.forEach(m => {
-if (!seriesMap[m.series]) seriesMap[m.series] = [];
-seriesMap[m.series].push(m);
-});
-let html = '';
-Object.keys(seriesMap).forEach(series => {
-html += '🏆 ' + series + '';
-seriesMap[series].forEach(m => {
-html += '' +
-'' + m.matchInfo + '🔔' +
-'' + getFlag(m.t1) + '' + m.t1 + '' + m.s1 + '' +
-'' + getFlag(m.t2) + '' + m.t2 + '' + m.s2 + '' +
-'' + m.need + '';
-if (getType(m) === 'upcoming' && m.startTime) {
-html += 'Starting in:
---:--';
-} else if (getType(m) === 'upcoming') {
-html += 'Today
-08:00 PM';
-}
-if (getType(m) === 'live') {
-html += '• Live';
-}
-html += '';
-});
-html += '';
-});
-matchesEl.innerHTML = html || 'No Matches';
-updateCountdowns();
-}
-function openLiveDetail(id) {
-let m = allMatches.find(x => x.id == id) || allMatches[0];
-if (!m) return;
-if (document.getElementById('detailTeam')) document.getElementById('detailTeam').innerText = m.t1;
-if (document.getElementById('detailScore')) document.getElementById('detailScore').innerHTML = m.s1;
-if (document.getElementById('detailNeed')) document.getElementById('detailNeed').innerText = m.need;
-if (document.getElementById('winTeam1')) document.getElementById('winTeam1').innerText = m.t1;
-if (document.getElementById('winTeam2')) document.getElementById('winTeam2').innerText = m.t2;
-show('liveDetailScreen');
-}
+    // TRY 3 - Vercel API Backup
+    try{
+      const res3 = await fetch('/api/scores?_=' + Date.now());
+      const data3 = await res3.json();
+      const list3 = parseESPN(data3);
+      if(list3.length > 0){ successLoad(list3, 'Vercel API'); isLoaded = true; return; }
+    }catch(err3){}
 
-
-function filterHome(t, btn) {
-document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
-if (btn) btn.classList.add('active');
-renderHome(t);
+    if(lastUpdateEl){ lastUpdateEl.innerText = 'Source: Demo • Updated: ' + new Date().toLocaleTimeString(); }
+    if(debugEl) debugEl.innerText = 'ALL FAILED - Showing DEMO';
+    showDemo();
+    isLoaded = true;
+  }finally{
+    if(!isLoaded){ showDemo(); }
+    const statusMsg = document.getElementById('lastUpdate') || document.getElementById('debug');
+    if(statusMsg && statusMsg.innerText.includes('Loading')){ statusMsg.innerText = 'Showing Demo Scores'; }
+  }
 }
-function show(id) {
-['homeScreen', 'liveDetailScreen'].forEach(s => {
-const el = document.getElementById(s);
-if (el) el.classList.add('hidden');
-});
-const target = document.getElementById(id);
-if (target) target.classList.remove('hidden');
-window.scrollTo(0, 0);
+function parseESPN(data){
+  let list = [];
+  if(!data.events) return list;
+  data.events.forEach(function(ev){
+    let comp = ev.competitions && ev.competitions[0]; if(!comp) return;
+    let cs = comp.competitors || [];
+    let home = cs.find(function(c){ return c.homeAway === 'home'; }) || cs[0];
+    let away = cs.find(function(c){ return c.homeAway === 'away'; }) || cs[1];
+    if(!home || !away) return;
+    let t1 = home.team.shortDisplayName || home.team.displayName;
+    let t2 = away.team.shortDisplayName || away.team.displayName;
+    let s1 = home.score || 'Yet To Bat';
+    let s2 = away.score || 'Yet To Bat';
+    let state = ev.status && ev.status.type ? ev.status.type.state : 'pre';
+    let type = state === 'in' ? 'live' : (state === 'post' ? 'result' : 'upcoming');
+    let need = ev.status ? (ev.status.type.detail || ev.status.type.shortDetail || '') : '';
+    list.push({ id: ev.id, type: type, series: ev.league ? ev.league.name : 'Live Cricket', matchInfo: (ev.name || '') + (comp.venue ? ', ' + comp.venue.fullName : ''), t1: t1, t2: t2, s1: s1, s2: s2, need: need, startTime: ev.date || null, venue: comp.venue ? comp.venue.fullName : '' });
+  });
+  return list;
 }
-function updateCountdowns() {
-document.querySelectorAll('.countdown').forEach(el => {
-let start = new Date(el.getAttribute('data-start')).getTime();
-let now = new Date().getTime();
-let diff = start - now;
-if (diff <= 0) { el.innerText = 'Starting Now!'; return; }
-let days = Math.floor(diff / (1000 * 60 * 60 * 24));
-let hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-let mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-let secs = Math.floor((diff % (1000 * 60)) / 1000);
-if (days > 0) el.innerText = days + 'd : ' + hours + 'h : ' + mins + 'm';
-else if (hours > 0) el.innerText = hours + 'h : ' + mins + 'm : ' + secs + 's';
-else el.innerText = mins + 'm : ' + secs + 's';
-});
+function successLoad(list, source){
+  allMatches = list;
+  const lastUpdateEl = document.getElementById('lastUpdate');
+  const debugEl = document.getElementById('debug');
+  if(lastUpdateEl){ lastUpdateEl.innerText = 'Source: ' + source + ' • Live (' + list.filter(function(x){ return x.type == 'live'; }).length + ') • Updated: ' + new Date().toLocaleTimeString(); }
+  if(debugEl){ debugEl.innerText = 'SUCCESS! Real Data - Score will change every 15 sec'; }
+  let live = list.find(function(x){ return x.type == 'live'; }) || list[0];
+  if(live){
+    if(document.getElementById('heroTeams')) document.getElementById('heroTeams').innerText = live.t1 + ' vs ' + live.t2;
+    if(document.getElementById('heroSeries')) document.getElementById('heroSeries').innerText = live.series;
+    if(document.getElementById('heroScore')) document.getElementById('heroScore').innerText = live.t1 + ' ' + live.s1;
+    if(document.getElementById('heroNeed')) document.getElementById('heroNeed').innerText = live.need;
+  }
+  renderHome(currentFilter);
+  renderChips();
+}
+function showDemo(){
+  allMatches = [
+    { id: 'aus-nz-1', type: 'live', series: 'New Zealand tour of Australia 2026-27', matchInfo: '1st Test, Day 1, Optus Stadium, Perth', t1: 'AUS', t2: 'NZ', s1: '60-2 (19.2)', s2: 'Yet To Bat', need: 'Day 1: S1 • CRR: 3.10', startTime: null, venue: 'Perth' },
+    { id: 'can-ita-1', type: 'live', series: "Men's Cricket World Cup Qualifier Playoff", matchInfo: '9th ODI, Kirtipur', t1: 'CAN', t2: 'ITA', s1: '32-1 (7.1)', s2: 'Yet To Bat', need: 'ITA opt to bowl - DEMO', startTime: null, venue: 'Kirtipur' }
+  ];
+  renderHome(currentFilter || 'live');
+  renderChips();
+}
+function renderChips(){
+  const chipsEl = document.getElementById('seriesChips');
+  if(!chipsEl) return;
+  let seriesList = ['All'].concat(Array.from(new Set(allMatches.map(function(m){ return m.series; }))));
+  let html = '';
+  seriesList.slice(0, 8).forEach(function(s){
+    let short = s.length > 18 ? s.substring(0, 18) + '...' : s;
+    html += '<div class="chip ' + (selectedSeries === s ? 'active' : '') + '" onclick="filterSeries(\'' + s.replace(/'/g, "") + '\',this)">' + (s === 'All' ? '🌍 All' : short) + '</div>';
+  });
+  chipsEl.innerHTML = html;
+}
+function filterSeries(s, el){
+  selectedSeries = s;
+  document.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('active'); });
+  if(el) el.classList.add('active');
+  renderHome(currentFilter);
+}
+function doSearch(q){
+  q = q.toLowerCase();
+  if(!q){ renderHome(currentFilter); return; }
+  let filtered = allMatches.filter(function(m){ return (m.t1 + m.t2 + m.series).toLowerCase().includes(q); });
+  let old = allMatches;
+  allMatches = filtered;
+  renderHome(currentFilter);
+  allMatches = old;
+}
+function renderHome(f){
+  if(!f) f = 'live';
+  currentFilter = f;
+  function getType(m){ return (m.type || m.status || '').toLowerCase(); }
+  const liveCount = allMatches.filter(function(m){ return getType(m) === 'live'; }).length;
+  const upcomingCount = allMatches.filter(function(m){ return getType(m) === 'upcoming'; }).length;
+  const resultCount = allMatches.filter(function(m){ return getType(m) === 'result' || getType(m) === 'finished'; }).length;
+  const tabs = document.querySelectorAll('.tabs button');
+  if(tabs[0]) tabs[0].innerText = 'Live (' + liveCount + ')';
+  if(tabs[2]) tabs[2].innerText = 'Upcoming (' + upcomingCount + ')';
+  if(tabs[3]) tabs[3].innerText = 'Finished (' + resultCount + ')';
+  let filtered = allMatches.filter(function(m){
+    if(f === 'all') return true;
+    if(f === 'result') return getType(m) === 'result' || getType(m) === 'finished';
+    return getType(m) === f;
+  });
+  if(selectedSeries !== 'All'){ filtered = filtered.filter(function(m){ return m.series === selectedSeries; }); }
+  const matchesEl = document.getElementById('matches');
+  if(!matchesEl) return;
+  if(f === 'live' && filtered.length === 0){
+    matchesEl.innerHTML = '<div style="text-align:center;padding:30px"><h3>No Live Matches Right Now</h3><p style="color:#888;margin:8px">Check Upcoming / Finished</p></div>';
+    updateCountdowns();
+    return;
+  }
+  let seriesMap = {};
+  filtered.forEach(function(m){
+    if(!seriesMap[m.series]) seriesMap[m.series] = [];
+    seriesMap[m.series].push(m);
+  });
+  let html = '';
+  Object.keys(seriesMap).forEach(function(series){
+    html += '<div class="series"><div class="series-title">🏆 ' + series + '</div>';
+    seriesMap[series].forEach(function(m){
+      html += '<div class="match" onclick="openLiveDetail(\'' + m.id + '\')"><div class="match-top"><span>' + m.matchInfo + '</span><span>🔔</span></div><div class="team"><div class="team-left"><span class="flag">' + getFlag(m.t1) + '</span>' + m.t1 + '</div><span class="score">' + m.s1 + '</span></div><div class="team"><div class="team-left"><span class="flag">' + getFlag(m.t2) + '</span>' + m.t2 + '</div><span class="score">' + m.s2 + '</span></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="need">' + m.need + '</span>';
+      if(getType(m) === 'upcoming' && m.startTime){ html += '<span class="upcoming-right"><span style="font-size:11px;color:#888">Starting in:</span><br><b class="count countdown" data-start="' + m.startTime + '">--:--</b></span>'; }
+      else if(getType(m) === 'upcoming'){ html += '<span class="upcoming-right"><span style="font-size:11px;color:#888">Today</span><br><b class="count">08:00 PM</b></span>'; }
+      if(getType(m) === 'live'){ html += '<span class="live-dot">• Live</span>'; }
+      html += '</div></div>';
+    });
+    html += '</div>';
+  });
+  matchesEl.innerHTML = html || '<div style="text-align:center;padding:30px"><h3>No Matches</h3></div>';
+  updateCountdowns();
+}
+function openLiveDetail(id){
+  let m = allMatches.find(function(x){ return x.id == id; }) || allMatches[0];
+  if(!m) return;
+  if(document.getElementById('detailTeam')) document.getElementById('detailTeam').innerText = m.t1;
+  if(document.getElementById('detailScore')) document.getElementById('detailScore').innerHTML = m.s1;
+  if(document.getElementById('detailNeed')) document.getElementById('detailNeed').innerText = m.need;
+  if(document.getElementById('winTeam1')) document.getElementById('winTeam1').innerText = m.t1;
+  if(document.getElementById('winTeam2')) document.getElementById('winTeam2').innerText = m.t2;
+  let parsed = null;
+  let mm = String(m.s1).match(/(\d+)-(\d+).*?\((\d+)\.(\d+)\)/);
+  if(mm){ parsed = { runs: parseInt(mm[1]), balls: parseInt(mm[3])*6 + parseInt(mm[4]) }; }
+  if(parsed){
+    let stats = calculateMatchStats(parsed.runs, parsed.balls);
+    if(document.getElementById('detailCrr')) document.getElementById('detailCrr').innerText = stats.crr;
+  }
+  show('liveDetailScreen');
+}
+function filterHome(t, btn){
+  document.querySelectorAll('.tabs button').forEach(function(b){ b.classList.remove('active'); });
+  if(btn) btn.classList.add('active');
+  renderHome(t);
+}
+function show(id){
+  ['homeScreen', 'liveDetailScreen'].forEach(function(s){
+    const el = document.getElementById(s);
+    if(el) el.classList.add('hidden');
+  });
+  const target = document.getElementById(id);
+  if(target) target.classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+function updateCountdowns(){
+  document.querySelectorAll('.countdown').forEach(function(el){
+    let start = new Date(el.getAttribute('data-start')).getTime();
+    let now = new Date().getTime();
+    let diff = start - now;
+    if(diff <= 0){ el.innerText = 'Starting Now!'; return; }
+    let days = Math.floor(diff / (1000*60*60*24));
+    let hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+    let mins = Math.floor((diff % (1000*60*60)) / (1000*60));
+    let secs = Math.floor((diff % (1000*60)) / 1000);
+    if(days > 0) el.innerText = days + 'd : ' + hours + 'h : ' + mins + 'm';
+    else if(hours > 0) el.innerText = hours + 'h : ' + mins + 'm : ' + secs + 's';
+    else el.innerText = mins + 'm : ' + secs + 's';
+  });
 }
 setInterval(updateCountdowns, 1000);
 loadRealScores();
-setInterval(loadRealScores, 15000);
+setInterval(loadRealScores, 60000);
 </script>
 </body>
 </html>
-
