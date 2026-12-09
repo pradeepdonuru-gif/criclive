@@ -29,7 +29,7 @@ header{background:#fff;padding:10px 14px;display:flex;align-items:center;justify
 .team{display:flex;justify-content:space-between;align-items:center;margin:7px 0}
 .team-left{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
 .flag{width:28px;height:28px;border-radius:50%;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:16px}
-.score{font-weight:800}.score span{font-size:12px;color:#888;font-weight:400}
+.score{font-weight:800}
 .need{color:#b8860b;font-size:13px;font-weight:600}
 .live-dot{color:#ff2d55;font-weight:800;font-size:13px}
 .upcoming-right{text-align:right}.count{color:#b8860b;font-weight:800;font-size:16px}
@@ -64,7 +64,6 @@ header{background:#fff;padding:10px 14px;display:flex;align-items:center;justify
 <header><div class="logo">🏏 CRIC<span>LIVE</span></div><div class="search">🔍 <input placeholder="Search" id="searchBox" oninput="doSearch(this.value)"> <b>S</b></div></header>
 
 <div id="homeScreen">
-<!-- HERO - Top Live Match -->
 <div class="hero" id="heroBox">
 <div class="hero-top"><span>1st TEST</span><span>OPTUS STADIUM, PERTH</span></div>
 <div class="hero-mid"><div><h2 id="heroTeams">AUS vs NZ</h2><p id="heroSeries">New Zealand tour of Australia 2026-27</p><p style="color:#ff2d55;font-weight:700;margin-top:6px">● LIVE</p></div><div class="hero-btn" onclick="openLiveDetail(allMatches[0]?.id)">Live Score ›</div></div>
@@ -74,7 +73,7 @@ header{background:#fff;padding:10px 14px;display:flex;align-items:center;justify
 <div class="chips" id="seriesChips"></div>
 
 <div class="tabs"><button class="active" onclick="filterHome('live',this)">Live (0)</button><button onclick="filterHome('all',this)">For You</button><button onclick="filterHome('upcoming',this)">Upcoming (0)</button><button onclick="filterHome('result',this)">Finished (0)</button></div>
-<div style="text-align:center"><button onclick="loadRealScores()" style="background:#111;color:#fff;border:none;padding:9px 20px;border-radius:20px;font-weight:700;margin:8px;cursor:pointer">↻ Refresh Live Scores</button><div style="font-size:11px;color:#888" id="lastUpdate">Loading all countries...</div></div>
+<div style="text-align:center"><button onclick="loadRealScores()" style="background:#111;color:#fff;border:none;padding:9px 20px;border-radius:20px;font-weight:700;margin:8px;cursor:pointer">↻ Refresh Live Scores</button><div style="font-size:11px;color:#888" id="lastUpdate">Loading all countries...</div><div id="debug" style="font-size:11px;color:red;font-weight:700;padding:4px"></div></div>
 <div id="matches"></div>
 
 <div class="ad"><div class="ad-top">Ad</div><div class="ad-body"><div style="font-size:32px">🚗</div><div><b>MARUTI SUZUKI NEXA</b><p>A Greener Choice. A Powerful Drive.</p></div></div></div>
@@ -106,68 +105,74 @@ function getFlag(t){
   for(let k in m){ if(t && t.includes(k)) return m[k]; }
   return '🏏';
 }
+
+// ===== NEW ADDED - FAST DIRECT ESPN + BACKUP + DEBUG =====
 async function loadRealScores(){
   document.getElementById('matches').innerHTML='<div style="text-align:center;padding:30px">Loading Live Scores...</div>';
+  document.getElementById('debug').innerText='Trying ESPN Direct...';
+  // TRY 1 - DIRECT ESPN - NO PROXY - CACHE BUSTER ADDED
   try{
-    // DIRECT ESPN SITE API - NO PROXY, NO CORS BLOCK, FAST!
-    let res = await fetch('https://site.web.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100');
+    let res = await fetch('https://site.web.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100&_=' + Date.now());
+    document.getElementById('debug').innerText='ESPN Status: ' + res.status;
     let data = await res.json();
-    let list = [];
-    if(data.events){
-      data.events.forEach(ev=>{
-        let comp = ev.competitions && ev.competitions[0];
-        if(!comp) return;
-        let competitors = comp.competitors || [];
-        let home = competitors.find(c=>c.homeAway==='home') || competitors[0];
-        let away = competitors.find(c=>c.homeAway==='away') || competitors[1];
-        if(!home || !away) return;
-        let t1 = home.team.shortDisplayName || home.team.displayName;
-        let t2 = away.team.shortDisplayName || away.team.displayName;
-        let s1 = home.score || 'Yet To Bat';
-        let s2 = away.score || 'Yet To Bat';
-        // Score format: ESPN gives "60/2 (19.2)" - direct ga pettu
-        let state = ev.status && ev.status.type ? ev.status.type.state : 'pre';
-        let type = state==='in' ? 'live' : (state==='post' ? 'result' : 'upcoming');
-        let need = ev.status ? (ev.status.type.detail || ev.status.type.shortDetail || '') : '';
-        if(type==='live' && comp.details){
-          // Live lo last event - Day 1: S1 lanti
-          need = need || 'Live';
-        }
-        list.push({
-          id: ev.id,
-          type: type,
-          series: ev.league ? ev.league.name : 'Live Cricket',
-          matchInfo: (ev.name || '') + ', ' + (comp.venue ? comp.venue.fullName : ''),
-          t1: t1, t2: t2, s1: s1, s2: s2,
-          need: need,
-          startTime: ev.date || null,
-          venue: comp.venue ? comp.venue.fullName : ''
-        });
-      });
-    }
-    if(list.length>0){
-      allMatches = list;
-      document.getElementById('lastUpdate').innerText = 'Source: ESPN Direct (Fast) • Live ('+list.filter(x=>x.type=='live').length+') • Updated: '+new Date().toLocaleTimeString();
-      let live = list.find(x=>x.type=='live');
-      if(live){
-        document.getElementById('heroTeams').innerText=live.t1+' vs '+live.t2;
-        document.getElementById('heroSeries').innerText=live.series;
-        document.getElementById('heroScore').innerText=live.t1+' '+live.s1;
-        document.getElementById('heroNeed').innerText=live.need;
-      }
-      renderHome(currentFilter);
-      renderChips();
-      return;
-    }
-  }catch(e){ console.log("ESPN Direct failed", e); }
-  // If Direct fails, show Demo but with message
+    document.getElementById('debug').innerText='ESPN Events: ' + (data.events ? data.events.length : 0);
+    let list = parseESPN(data);
+    if(list.length>0){ successLoad(list,'ESPN Direct'); return; }
+  }catch(e){ document.getElementById('debug').innerText='Direct Failed: '+e.message; }
+
+  // TRY 2 - BACKUP VIA ALLORIGINS
+  try{
+    document.getElementById('debug').innerText='Trying Backup...';
+    let res2 = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://site.web.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=100'));
+    let data2 = await res2.json();
+    let list2 = parseESPN(data2);
+    if(list2.length>0){ successLoad(list2,'ESPN Backup'); return; }
+  }catch(e2){ document.getElementById('debug').innerText='Backup Failed: '+e2.message; }
+
   document.getElementById('lastUpdate').innerText = 'Source: Demo (ESPN Busy) • Updated: '+new Date().toLocaleTimeString();
+  document.getElementById('debug').innerText = 'BOTH FAILED - Showing DEMO - Check Internet / Try Chrome';
   showDemo();
 }
+function parseESPN(data){
+  let list=[];
+  if(!data.events) return list;
+  data.events.forEach(ev=>{
+    let comp = ev.competitions && ev.competitions[0]; if(!comp) return;
+    let cs = comp.competitors || [];
+    let home = cs.find(c=>c.homeAway==='home')||cs[0];
+    let away = cs.find(c=>c.homeAway==='away')||cs[1];
+    if(!home||!away) return;
+    let t1 = home.team.shortDisplayName || home.team.displayName;
+    let t2 = away.team.shortDisplayName || away.team.displayName;
+    let s1 = home.score || 'Yet To Bat';
+    let s2 = away.score || 'Yet To Bat';
+    let state = ev.status && ev.status.type ? ev.status.type.state : 'pre';
+    let type = state==='in' ? 'live' : (state==='post' ? 'result' : 'upcoming');
+    let need = ev.status ? (ev.status.type.detail || ev.status.type.shortDetail || '') : '';
+    list.push({id:ev.id,type:type,series:ev.league?ev.league.name:'Live Cricket',matchInfo:(ev.name||'')+', '+(comp.venue?comp.venue.fullName:''),t1:t1,t2:t2,s1:s1,s2:s2,need:need,startTime:ev.date||null,venue:comp.venue?comp.venue.fullName:''});
+  });
+  return list;
+}
+function successLoad(list, source){
+  allMatches=list;
+  document.getElementById('lastUpdate').innerText='Source: '+source+' • Live ('+list.filter(x=>x.type=='live').length+') • Updated: '+new Date().toLocaleTimeString();
+  document.getElementById('debug').innerText='✅ SUCCESS! Real Data - Score will change every 15 sec';
+  let live=list.find(x=>x.type=='live');
+  if(live){
+    document.getElementById('heroTeams').innerText=live.t1+' vs '+live.t2;
+    document.getElementById('heroSeries').innerText=live.series;
+    document.getElementById('heroScore').innerText=live.t1+' '+live.s1;
+    document.getElementById('heroNeed').innerText=live.need;
+  }
+  renderHome(currentFilter);
+  renderChips();
+}
+// ===== END NEW ADDED =====
+
 function showDemo(){
   allMatches=[
-    {id:'1',type:'live',series:'New Zealand tour of Australia 2026-27',matchInfo:'1st Test, Day 1, Optus Stadium, Perth, Australia',t1:'AUS',t2:'NZ',s1:'60-2 (19.2)',s2:'Yet To Bat',need:'Day 1: S1',venue:'Perth'},
-    {id:'2',type:'live',series:"Men's Cricket World Cup Qualifier Playoff",matchInfo:'9th ODI, Tribhuvan University Ground, Kirtipur',t1:'CAN',t2:'ITA',s1:'32-1 (7.1)',s2:'Yet To Bat',need:'ITA opt to bowl',venue:'Kirtipur'},
+    {id:'1',type:'live',series:'New Zealand tour of Australia 2026-27',matchInfo:'1st Test, Day 1, Optus Stadium, Perth, Australia',t1:'AUS',t2:'NZ',s1:'60-2 (19.2)',s2:'Yet To Bat',need:'Day 1: S1 - DEMO',venue:'Perth'},
+    {id:'2',type:'live',series:"Men's Cricket World Cup Qualifier Playoff",matchInfo:'9th ODI, Tribhuvan University Ground, Kirtipur',t1:'CAN',t2:'ITA',s1:'32-1 (7.1)',s2:'Yet To Bat',need:'ITA opt to bowl - DEMO',venue:'Kirtipur'},
     {id:'3',type:'upcoming',series:'England U19 tour of Pakistan 2026',matchInfo:'3rd Youth ODI, Pakistan',t1:'Pakistan U19',t2:'England U19',s1:'Yet To Bat',s2:'Yet To Bat',need:'3rd Youth ODI',startTime:new Date(Date.now()+29*60000).toISOString(),venue:'Pakistan'},
     {id:'4',type:'upcoming',series:'England tour of South Africa 2026-27',matchInfo:'4th Test, South Africa',t1:'South Africa XI',t2:'England',s1:'Yet To Bat',s2:'Yet To Bat',need:'4th Test',startTime:new Date(Date.now()+3*3600000+59*60000).toISOString(),venue:'South Africa'},
     {id:'5',type:'upcoming',series:'International League T20 2026',matchInfo:'24th T20, Sharjah Cricket Stadium',t1:'Sharjah Warriorz',t2:'Abu Dhabi Knight Riders',s1:'Yet To Bat',s2:'Yet To Bat',need:'Today 08:00 PM',startTime:new Date(Date.now()+10*3600000).toISOString(),venue:'Sharjah'},
