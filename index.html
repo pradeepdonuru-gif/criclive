@@ -116,11 +116,52 @@ async function loadRealScores(){
     let res = await fetch(`https://api.cricapi.com/v1/currentMatches?apikey=${CRICAPI_KEY}&offset=0`);
     let data = await res.json();
     if(data && data.data && data.data.length>0){
-      allMatches = data.data.map(m=>({id:m.id,type:m.matchStarted&&!m.matchEnded?'live':(m.matchEnded?'result':'upcoming'),series:m.series||m.name||'Live Cricket',matchInfo:(m.matchType||'')+', '+(m.venue||''),t1:m.teams&&m.teams[0]||'Team 1',t2:m.teams&&m.teams[1]||'Team 2',s1:m.score&&m.score[0]?m.score[0].r+'/'+m.score[0].w+' ('+m.score[0].o+')':'Yet To Bat',s2:m.score&&m.score[1]?m.score[1].r+'/'+m.score[1].w+' ('+m.score[1].o+')':'Yet To Bat',need:m.status||'',venue:m.venue||''}));
+      allMatches = data.data.map(m=>{
+        let t1 = m.teams && m.teams[0] || 'Team 1';
+        let t2 = m.teams && m.teams[1] || 'Team 2';
+        let s1 = m.score && m.score[0] ? m.score[0].r+'/'+m.score[0].w+' ('+m.score[0].o+')' : 'Yet To Bat';
+        let s2 = m.score && m.score[1] ? m.score[1].r+'/'+m.score[1].w+' ('+m.score[1].o+')' : 'Yet To Bat';
+        
+        // FIX 1: Calculate NEED correctly ourselves, don't trust API status
+        let need = m.status || '';
+        if(m.matchStarted && !m.matchEnded && m.score && m.score.length==2){
+          let target = m.score[0].r + 1;
+          let current = m.score[1].r;
+          let runsNeed = target - current;
+          // Balls remaining - assume 20 overs for T20, 50 for ODI
+          let totalOvers = 20;
+          if(m.matchType && m.matchType.toLowerCase().includes('odi')) totalOvers = 50;
+          if(m.matchType && m.matchType.toLowerCase().includes('test')) totalOvers = 90;
+          let oversBowled = parseFloat(m.score[1].o || 0);
+          let ballsBowled = Math.floor(oversBowled)*6 + Math.round((oversBowled % 1)*10);
+          let ballsLeft = totalOvers*6 - ballsBowled;
+          if(runsNeed > 0){
+            need = `${t2} need ${runsNeed} runs in ${ballsLeft} balls`;
+          } else {
+            need = `${t2} won by ${10 - m.score[1].w} wickets`;
+          }
+        }
+
+        // FIX 2: Clean series name - only series, not full match name
+        let seriesName = m.series || 'Live Cricket';
+        // If series contains "vs", take only after comma part
+        if(m.name && m.name.includes(',')){
+          // Use series from API, clean it
+          seriesName = seriesName;
+        }
+
+        return {
+          id: m.id,
+          type: m.matchStarted && !m.matchEnded ? 'live' : (m.matchEnded ? 'result' : 'upcoming'),
+          series: seriesName,
+          matchInfo: (m.matchType ? m.matchType.toUpperCase() : 'T20') + ', ' + (m.venue || ''),
+          t1, t2, s1, s2, need, venue: m.venue || ''
+        };
+      });
       document.getElementById('lastUpdate').innerText='Source: CricAPI currentMatches • Updated: '+new Date().toLocaleTimeString();
       renderHome(currentFilter); return;
     }
-  }catch(e){}
+  }catch(e){ console.log(e); }
   showDemo();
 }
 function showDemo(){
